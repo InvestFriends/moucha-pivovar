@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { site } from "@/lib/content";
+import { beerId, site } from "@/lib/content";
 import { formatAbv, formatDays, formatTimeRange } from "@/lib/format";
 import Home from "./page";
 
@@ -10,9 +10,22 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+// Testy stránky se opírají jen o to, co je v content/site.json. Po výměně textů, piv nebo
+// otevírací doby musí projít beze změny; pevné příklady patří do testů jednotlivých funkcí.
+
 /** Text bez pevných mezer, aby šel porovnávat s obsahem. */
 const spaces = (text: string) => text.replace(/\u00a0/g, " ");
 const plain = (node: Element | null) => spaces(node?.textContent ?? "");
+/** Přístupný název prvku je roven textu z obsahu; stránka do něj sází pevné mezery. */
+const named = (text: string) => (name: string) => spaces(name) === text;
+
+/** Okamžik, kdy se podle prvního pravidla otevírací doby právě otevírá. */
+function openingMoment(): Date {
+  const rule = site.visit.hours.rules[0];
+  const [hours, minutes] = rule.open.split(":").map(Number);
+  // 21. 12. 2026 je pondělí; v prosinci má Praha proti UTC posun +01:00
+  return new Date(Date.UTC(2026, 11, 20 + rule.days[0], hours - 1, minutes));
+}
 
 describe("úvodní stránka", () => {
   it("má jediný hlavní nadpis s názvem pivovaru", () => {
@@ -23,11 +36,11 @@ describe("úvodní stránka", () => {
   });
 
   it("ukazuje všechna stálá piva se stylem, alkoholem, hořkostí a popisem", () => {
-    const { container } = render(<Home />);
+    render(<Home />);
     for (const beer of site.beers.items) {
-      const card = container.querySelector(`#${beer.slug}`);
+      const card = document.getElementById(beerId(beer.slug));
       expect(card, `chybí pivo ${beer.name}`).not.toBeNull();
-      expect(within(card as HTMLElement).getByRole("heading", { name: beer.name })).toBeTruthy();
+      expect(within(card as HTMLElement).getByRole("heading", { name: named(beer.name) })).toBeTruthy();
       const text = plain(card);
       expect(text).toContain(beer.style);
       expect(text).toContain(spaces(formatAbv(beer.abv)));
@@ -37,11 +50,23 @@ describe("úvodní stránka", () => {
   });
 
   it("má sekce, na které vede navigace", () => {
-    const { container } = render(<Home />);
+    render(<Home />);
     const nav = screen.getAllByRole("navigation")[0];
     for (const item of site.nav) {
-      expect(within(nav).getAllByRole("link", { name: item.label }).length).toBeGreaterThan(0);
-      expect(container.querySelector(item.href), `chybí sekce ${item.href}`).not.toBeNull();
+      expect(within(nav).getAllByRole("link", { name: named(item.label) }).length).toBeGreaterThan(0);
+      expect(document.getElementById(item.href.slice(1)), `chybí sekce ${item.href}`).not.toBeNull();
+    }
+  });
+
+  it("každý odkaz na stránce, který skáče na kotvu, má kam skočit", () => {
+    render(<Home />);
+    const anchors = screen
+      .getAllByRole("link")
+      .map((a) => a.getAttribute("href") ?? "")
+      .filter((href) => href.startsWith("#") && href.length > 1);
+    expect(anchors.length).toBeGreaterThan(site.beers.items.length);
+    for (const href of anchors) {
+      expect(document.getElementById(href.slice(1)), `odkaz ${href} nikam nevede`).not.toBeNull();
     }
   });
 
@@ -65,7 +90,7 @@ describe("úvodní stránka", () => {
 
   it("zmínka o sezónních speciálech vede přímo na Instagram", () => {
     render(<Home />);
-    const link = screen.getByRole("link", { name: site.beers.seasonal.linkLabel });
+    const link = screen.getByRole("link", { name: named(site.beers.seasonal.linkLabel) });
     expect(link.getAttribute("href")).toBe(site.contact.instagram.url);
   });
 
@@ -76,11 +101,10 @@ describe("úvodní stránka", () => {
 });
 
 describe("otevřeno právě teď", () => {
-  it("v prohlížeči řekne, jestli je otevřeno", () => {
-    // pondělí 21. 12. 2026, 15:00 pražského času
-    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-21T15:00:00+01:00") });
+  it("v prohlížeči řekne, že je otevřeno, a do kdy", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: openingMoment() });
     const { container } = render(<Home />);
-    expect(plain(container)).toContain("Otevřeno · do 22:00");
+    expect(plain(container)).toMatch(/Otevřeno · do \S/);
   });
 
   it("předem vygenerovaná stránka stav neobsahuje, aby nezastaral", () => {
@@ -92,7 +116,7 @@ describe("otevřeno právě teď", () => {
 describe("navigace na mobilu", () => {
   it("menu se otevře tlačítkem a zavře výběrem odkazu", () => {
     render(<Home />);
-    const toggle = screen.getByRole("button", { name: /menu/i });
+    const toggle = screen.getByRole("button", { name: named(site.ui.menu) });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
 
     fireEvent.click(toggle);

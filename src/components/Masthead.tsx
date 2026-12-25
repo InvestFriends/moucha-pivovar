@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { site } from "@/lib/content";
+import { beerId, site } from "@/lib/content";
 import { fitLine } from "@/lib/fit";
 import { formatAbv, typo } from "@/lib/format";
 import { stampPlace } from "@/lib/stamp";
@@ -74,7 +74,7 @@ export default function Masthead() {
             <ol>
               {beers.items.map((beer, index) => (
                 <li key={beer.slug}>
-                  <a href={`#${beer.slug}`} className="cep-polozka">
+                  <a href={`#${beerId(beer.slug)}`} className="cep-polozka">
                     <span className="cep-cislo" aria-hidden="true">
                       {index + 1}
                     </span>

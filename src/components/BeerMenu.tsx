@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { readableOn } from "@/lib/color";
-import { site } from "@/lib/content";
+import { beerId, site } from "@/lib/content";
 import { formatAbv, typo } from "@/lib/format";
 import { sectionNumber } from "@/lib/numbering";
 import { palette } from "@/lib/palette";
@@ -32,7 +32,7 @@ export default function BeerMenu() {
 
         <ol className="listek">
           {beers.items.map((beer, index) => (
-            <li key={beer.slug} id={beer.slug} className="pivo">
+            <li key={beer.slug} id={beerId(beer.slug)} className="pivo">
               <div
                 className="vzorek"
                 data-pismo={readableOn(beer.color, inks)}

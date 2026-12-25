@@ -12,6 +12,7 @@ const time = z
   .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/, "Čas musí být ve tvaru HH:MM, např. 14:00 (půlnoc na konci dne je 24:00)");
 
 const beerSchema = z.object({
+  // adresa piva na stránce, viz beerId()
   slug: z.string().regex(/^[a-z0-9-]+$/, "Jen malá písmena bez diakritiky, číslice a pomlčky"),
   name: text,
   style: text,
@@ -92,6 +93,14 @@ const siteSchema = z.object({
 export type Site = z.infer<typeof siteSchema>;
 export type Beer = Site["beers"]["items"][number];
 export type HoursRule = Site["visit"]["hours"]["rules"][number];
+
+/**
+ * Kotva piva na stránce: „moucha-11“ → „pivo-moucha-11“. Předpona zaručí, že se adresa piva
+ * nesrazí s oddílem stránky (třeba pivo se slugem „kontakt“) a že nezačíná číslicí.
+ */
+export function beerId(slug: string): string {
+  return `pivo-${slug}`;
+}
 
 export function parseSite(data: unknown): Site {
   const result = siteSchema.safeParse(data);

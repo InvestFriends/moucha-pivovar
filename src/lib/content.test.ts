@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import raw from "../../content/site.json";
-import { parseSite, site } from "./content";
+import { beerId, parseSite, site } from "./content";
 
+// Rozbitá data se staví ze skutečného obsahu tak, aby testy prošly i po jeho výměně:
+// nesahají na druhé pivo, druhé pravidlo ani na konkrétní počet položek.
 const copy = () => structuredClone(raw) as typeof raw;
 
 describe("obsah webu", () => {
@@ -29,13 +31,14 @@ describe("obsah webu", () => {
 
   it("odmítne den, který je v otevírací době dvakrát", () => {
     const broken = copy();
-    broken.visit.hours.rules[1].days = [4, 5];
+    const taken = broken.visit.hours.rules[0].days[0];
+    broken.visit.hours.rules.push({ days: [taken], open: "10:00", close: "11:00" });
     expect(() => parseSite(broken)).toThrow(/jen jednou/);
   });
 
   it("odmítne dvě piva se stejným slugem", () => {
     const broken = copy();
-    broken.beers.items[1].slug = broken.beers.items[0].slug;
+    broken.beers.items.push({ ...broken.beers.items[0], name: "Druhé pivo se stejnou adresou" });
     expect(() => parseSite(broken)).toThrow(/jiný slug/);
   });
 
@@ -47,7 +50,7 @@ describe("obsah webu", () => {
 
   it("odmítne víc než čtyři údaje o pivovaru, protože se vedle sebe nevejdou", () => {
     const broken = copy();
-    broken.about.facts.push({ value: "5", label: "Navíc" });
+    broken.about.facts = Array.from({ length: 5 }, (_, index) => ({ value: String(index + 1), label: "Údaj" }));
     expect(() => parseSite(broken)).toThrow(/nejvýš čtyři/);
   });
 
@@ -55,6 +58,11 @@ describe("obsah webu", () => {
     const zero = copy();
     zero.beers.items[0].abv = 0;
     expect(parseSite(zero).beers.items[0].abv).toBe(0);
+  });
+
+  it("kotva piva nezačíná číslicí a nesrazí se s oddílem stránky", () => {
+    expect(beerId("12")).toBe("pivo-12");
+    expect(beerId("kontakt")).toBe("pivo-kontakt");
   });
 
   it("odmítne chybějící popisek ovládání", () => {

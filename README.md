@@ -37,11 +37,14 @@ npm run lint && npm run typecheck && npm test && npm run build
 
 ## Úprava obsahu
 
-Mění se jen `content/site.json`. Komponenty žádné texty neobsahují.
+Mění se jen `content/site.json`. V kódu zůstávají jen názvy dnů a věty o stavu otevření („Otevřeno · do
+22:00“, „Zavřeno · otevíráme zítra od 14:00“), které se skládají podle času (`src/lib/format.ts`,
+`src/lib/opening-hours.ts`). Testy stránky čtou tentýž soubor, po výměně obsahu se nemusejí upravovat.
 
 - **Piva** (`beers.items`): název, styl, alkohol v procentech (`abv`, nealkoholické má `0`), hořkost (`ibu`),
   popis a barva piva jako `#rrggbb`. Barva obarví vzorek u piva; číslice na něm si sama zvolí světlou
-  nebo tmavou podle kontrastu. `slug` musí být u každého piva jiný. Počet piv není omezený.
+  nebo tmavou podle kontrastu. `slug` (malá písmena, číslice, pomlčky) musí být u každého piva jiný;
+  tvoří adresu piva na stránce, například `#pivo-moucha-11`. Počet piv není omezený.
 - **Otevírací doba** (`visit.hours.rules`): každé pravidlo má dny (`1` = pondělí … `7` = neděle) a časy
   `HH:MM`. Zavírá-li se o půlnoci, pište `24:00`. Zavírací čas dřívější než otevírací znamená „do rána
   dalšího dne“ (například `20:00`–`02:00`). Den, který v žádném pravidle není, je zavírací a v tabulce
@@ -91,6 +94,10 @@ kde běží Node.js 24.
 - **`SITE_URL`** (například `https://www.example.cz`) je jediná proměnná prostředí. Dokud není nastavená,
   `robots.txt` zakazuje procházení, stránka nese `noindex` a mapa webu je prázdná, takže se náhled
   nebo rozpracovaná verze nedostane do vyhledávání omylem. Adresa musí začínat `https://`.
+  **Čte se při sestavení** (`npm run build`), ne při spuštění: stránka, `robots.txt` i mapa webu se
+  vytvářejí předem. Nastavíte-li ji až běžícímu serveru, web zůstane pro vyhledávače skrytý.
 - Bezpečnostní hlavičky (Content-Security-Policy, HSTS a další) nastavuje `next.config.ts`. Politika
   povoluje jen vlastní zdroje; přidáte-li cizí skript, mapu nebo obrázky odjinud, musíte ji rozšířit.
+  HSTS platí jen pro doménu webu; rozšíření na subdomény (`includeSubDomains`, `preload`) je na
+  rozhodnutí vlastníka domény.
 - Stránka nese strukturovaná data schema.org `Brewery` (název, adresa, otevírací doba, kontakt).

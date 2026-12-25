@@ -1,4 +1,6 @@
 // Veřejná adresa webu. Nastavuje se proměnnou prostředí SITE_URL (např. https://www.example.cz).
+// Čte se při sestavení: stránka, robots.txt i mapa webu jsou vygenerované předem, proměnná nastavená
+// až běžícímu serveru se do nich nedostane.
 // Dokud nastavená není, web se vyhledávačům nenabízí: robots.txt zakáže procházení
 // a stránka nese značku noindex. Náhled nebo rozpracovaná verze se tak nedostane do vyhledávání omylem.
 
