@@ -20,6 +20,9 @@ export default function Story() {
       FACTS,
     ),
     "--prostrkani": FACTS.tracking,
+    // údaje stojí v jedné řadě vedle sebe, na telefonu po dvou
+    "--sloupcu-uzke": Math.min(about.facts.length, 2),
+    "--sloupcu-siroke": about.facts.length,
   } as CSSProperties;
 
   return (

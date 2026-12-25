@@ -44,4 +44,22 @@ describe("obsah webu", () => {
     broken.nav[0].href = "https://example.com";
     expect(() => parseSite(broken)).toThrow(/kotva/);
   });
+
+  it("odmítne víc než čtyři údaje o pivovaru, protože se vedle sebe nevejdou", () => {
+    const broken = copy();
+    broken.about.facts.push({ value: "5", label: "Navíc" });
+    expect(() => parseSite(broken)).toThrow(/nejvýš čtyři/);
+  });
+
+  it("přijme nealkoholické pivo s nulou", () => {
+    const zero = copy();
+    zero.beers.items[0].abv = 0;
+    expect(parseSite(zero).beers.items[0].abv).toBe(0);
+  });
+
+  it("odmítne chybějící popisek ovládání", () => {
+    const broken = copy();
+    broken.ui.menu = " ";
+    expect(() => parseSite(broken)).toThrow(/ui\.menu/);
+  });
 });

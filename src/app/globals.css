@@ -334,6 +334,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    min-width: 0;
     min-height: 2.75rem;
     font-family: var(--font-titulek);
     font-size: 1.1875rem;
@@ -342,15 +343,31 @@
     white-space: nowrap;
   }
 
+  /* Název, který se do záhlaví vedle navigace nevejde, končí výpustkou. Odstup drží háčky a dotahy. */
+  .znacka > span {
+    overflow: hidden;
+    padding-block: 0.3em;
+    text-overflow: ellipsis;
+  }
+
   .znacka-moucha {
     flex: none;
     width: 1.75rem;
     height: 1.75rem;
   }
 
+  /* V tiráži je místa dost: dlouhý název se tam nezkracuje, ale zalomí. */
   .znacka-velka {
+    align-items: flex-start;
     font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+    line-height: 1.05;
     gap: 0.625rem;
+    white-space: normal;
+  }
+
+  .znacka-velka > span {
+    overflow: visible;
+    padding-block: 0.08em 0;
   }
 
   .znacka-velka .znacka-moucha {
@@ -1151,7 +1168,8 @@
    * ve čtverčících (--sirka) a prostrkání (--prostrkani) dodává stránka z měr písma.
    */
   .cisla {
-    --sloupcu: 2;
+    /* nejvýš dva sloupce na telefonu a čtyři na počítači; přesné počty dodává stránka */
+    --sloupcu: var(--sloupcu-uzke);
     container-type: inline-size;
     display: grid;
     grid-template-columns: repeat(var(--sloupcu), minmax(0, 1fr));
@@ -1174,6 +1192,11 @@
     border-left: 0;
   }
 
+  /* Lichý poslední údaj zabere celý řádek, aby vedle něj nezůstalo prázdné pole bez linky. */
+  .cisla > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .cisla dt {
     color: var(--color-sed);
     padding-right: 0.5rem;
@@ -1192,7 +1215,11 @@
 
   @media (min-width: 64rem) {
     .cisla {
-      --sloupcu: 4;
+      --sloupcu: var(--sloupcu-siroke);
+    }
+
+    .cisla > div:last-child:nth-child(odd) {
+      grid-column: auto;
     }
 
     .cisla > div,

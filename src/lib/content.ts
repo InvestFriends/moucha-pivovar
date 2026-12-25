@@ -15,7 +15,8 @@ const beerSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/, "Jen malá písmena bez diakritiky, číslice a pomlčky"),
   name: text,
   style: text,
-  abv: z.number().positive().max(20),
+  // nealkoholické pivo má 0
+  abv: z.number().min(0).max(20),
   ibu: z.int().positive().max(200),
   description: text,
   color: z.string().regex(/^#[0-9a-f]{6}$/i, "Barva piva jako #rrggbb"),
@@ -53,7 +54,8 @@ const siteSchema = z.object({
     heading: text,
     figure: text,
     paragraphs: z.array(text).min(1),
-    facts: z.array(z.object({ value: text, label: text })),
+    // údaje velkými číslicemi stojí v jedné řadě, víc než čtyři se jich vedle sebe nevejde
+    facts: z.array(z.object({ value: text, label: text })).min(1).max(4, "Údaje o pivovaru mohou být nejvýš čtyři"),
   }),
   invite: z.object({ heading: text, text, cta: link }),
   visit: z.object({
