@@ -68,3 +68,8 @@ export function formatTime(time: string): string {
 export function formatTimeRange(open: string, close: string): string {
   return `${formatTime(open)}–${formatTime(close)}`;
 }
+
+/** Totéž slovy pro čtečky obrazovky: „od 14:00 do 22:00“. */
+export function formatTimeRangeLong(open: string, close: string): string {
+  return `od ${formatTime(open)} do ${formatTime(close)}`;
+}

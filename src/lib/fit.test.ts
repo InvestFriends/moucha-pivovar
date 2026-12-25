@@ -1,9 +1,6 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CARON_GAP, CARON_TRACKING } from "./caron";
-import { displayKerning, displayLiningBase, displayMetrics } from "./display-metrics";
-import { fitLine, widestAdvance, widestLine, widestWord } from "./fit";
+import { displayKerning, displayMetrics } from "./display-metrics";
+import { fitLine, inkBox, widestAdvance, widestLine, widestWord } from "./fit";
 
 const advance = (char: string) => displayMetrics[char][0];
 const kern = (pair: string) => {
@@ -22,44 +19,34 @@ describe("fitLine", () => {
       inset: left / 1000,
       top: top / 1000,
       bottom: bottom / 1000,
-      last: { width: (width - left - right) / 1000, top: top / 1000 },
     });
   });
 
   it("sčítá šířky znaků a vyrovnání párů, okraje kresby na krajích odečítá", () => {
     const expected =
-      (advance("M") + advance("o") + advance("u") + kern("Mo") + kern("ou") - displayMetrics.M[1] - displayMetrics.u[2]) /
+      (advance("A") + advance("V") + advance("A") + kern("AV") + kern("VA") - displayMetrics.A[1] - displayMetrics.A[2]) /
       1000;
-    expect(kern("Mo")).toBeLessThan(0);
-    expect(fitLine("Mou").width).toBeCloseTo(expected, 4);
+    expect(kern("AV")).toBeLessThan(0);
+    expect(fitLine("AVA").width).toBeCloseTo(expected, 4);
   });
 
-  it("název „Moucha“ má šířku změřenou v prohlížeči", () => {
-    // 6 znaků × 0,6226 čtverčíku: hodnota, na kterou byl úvod původně ručně seřízen
-    expect(fitLine("Moucha", { tracking: -0.03 }).width).toBeCloseTo(3.7356, 2);
+  it("název na plakátu má šířku změřenou v prohlížeči", () => {
+    // Chromium, Bricolage Grotesque z repozitáře, font-kerning: normal, bez slitků
+    expect(fitLine("PIVOVAR").width).toBeCloseTo(2.674, 3);
+    expect(fitLine("MOUCHA").width).toBeCloseTo(2.768, 3);
+    expect(fitLine("info@pivovarmoucha.cz").width).toBeCloseTo(7.991, 3);
+  });
+
+  it("text, který styl převádí na verzálky, měří jako verzálky", () => {
+    expect(fitLine("Moucha", { uppercase: true })).toEqual(fitLine("MOUCHA"));
+    expect(fitLine("čt", { uppercase: true })).toEqual(fitLine("ČT"));
+    expect(fitLine("Moucha").width).not.toBe(fitLine("MOUCHA").width);
   });
 
   it("prostrkání se počítá mezi znaky, ne za posledním", () => {
-    const plain = fitLine("Moucha").width;
-    expect(fitLine("Moucha", { tracking: -0.03 }).width).toBeCloseTo(plain - 5 * 0.03, 4);
+    const plain = fitLine("MOUCHA").width;
+    expect(fitLine("MOUCHA", { tracking: -0.03 }).width).toBeCloseTo(plain - 5 * 0.03, 4);
     expect(fitLine("M", { tracking: 0.5 }).width).toBe(fitLine("M").width);
-  });
-
-  it("za ď a ť před písmenem bere stažené prostrkání jako komponenta Kerned", () => {
-    const tracking = -0.03;
-    const plain = fitLine("Přijďte", { tracking }).width;
-    // jedna mezera (za ď) dostane místo běžného prostrkání to stažené
-    expect(fitLine("Přijďte", { tracking, carons: true }).width).toBeCloseTo(plain - tracking + CARON_TRACKING, 4);
-    // na konci slova se nic nestahuje
-    expect(fitLine("teď", { carons: true }).width).toBe(fitLine("teď").width);
-    expect(fitLine("teď je", { carons: true }).width).toBe(fitLine("teď je").width);
-  });
-
-  it("verzálkové číslice mají jinou šířku než skákavé", () => {
-    const lining = String.fromCharCode(displayLiningBase + 1);
-    expect(displayMetrics[lining]).toBeDefined();
-    expect(fitLine("2019", { lining: true }).width).not.toBe(fitLine("2019").width);
-    expect(fitLine("1", { lining: true }).last.top).toBe(displayMetrics[lining][3] / 1000);
   });
 
   it("neznámý znak počítá jako nejširší, aby řádek nikdy nepřetekl", () => {
@@ -75,59 +62,58 @@ describe("fitLine", () => {
 
   it("ví, jak vysoko a hluboko řádek sahá", () => {
     // háček nad verzálkou ční nad horní linku verzálek, dotah pod účaří
-    expect(fitLine("Moucha").top).toBe(displayMetrics.h[3] / 1000);
-    expect(fitLine("Šnek").top).toBe(displayMetrics["Š"][3] / 1000);
-    expect(fitLine("Šnek").top).toBeGreaterThan(0.9);
-    expect(fitLine("Moucha").bottom).toBeLessThan(0.02);
+    expect(fitLine("MOUCHA").top).toBe(displayMetrics.O[3] / 1000);
+    expect(fitLine("ŠNEK").top).toBe(displayMetrics["Š"][3] / 1000);
+    expect(fitLine("ŠNEK").top).toBeGreaterThan(fitLine("SNEK").top + 0.1);
+    expect(fitLine("MOUCHA").bottom).toBeLessThan(0.03);
     expect(fitLine("Pegas").bottom).toBe(displayMetrics.g[4] / 1000);
   });
 
-  it("řádek začínající písmenem s přesahem doleva se posouvá doprava", () => {
-    expect(displayMetrics.j[1]).toBeLessThan(0);
-    expect(fitLine("jo").inset).toBeLessThan(0);
-  });
-
-  it("vrací kresbu posledního znaku, na který si sedá moucha", () => {
-    const [width, left, right, top] = displayMetrics.a;
-    expect(fitLine("Moucha").last).toEqual({ width: (width - left - right) / 1000, top: top / 1000 });
+  it("řádek začínající znakem s přesahem doleva se posouvá doprava", () => {
+    expect(displayMetrics[")"][1]).toBeLessThan(0);
+    expect(fitLine(")a").inset).toBeLessThan(0);
   });
 });
 
-describe("widestLine a widestWord", () => {
+describe("widestLine, widestAdvance a widestWord", () => {
   it("vybere nejširší řádek", () => {
     expect(widestLine(["12", "Braník", "4+"])).toBe(fitLine("Braník").width);
   });
 
-  it("vybere nejširší slovo titulku", () => {
-    expect(widestWord("Přijďte ochutnat")).toBe(fitLine("ochutnat").width);
-    expect(widestWord("  ")).toBe(1);
-  });
-
   it("místo pro řádek, který se nemá zalomit, počítá i s okraji krajních znaků a rezervou", () => {
     const line = fitLine("Braník");
-    expect(line.advance).toBeCloseTo(line.width + (displayMetrics.B[1] + displayMetrics["k"][2]) / 1000, 4);
+    expect(line.advance).toBeCloseTo(line.width + (displayMetrics.B[1] + displayMetrics.k[2]) / 1000, 4);
     expect(widestAdvance(["12", "Braník"])).toBeCloseTo(line.advance + 0.02, 4);
   });
 
+  it("vybere nejširší slovo titulku", () => {
+    expect(widestWord("Přijďte ochutnat")).toBe(widestAdvance(["ochutnat"]));
+    expect(widestWord("Přijďte ochutnat", { uppercase: true })).toBe(widestAdvance(["OCHUTNAT"]));
+    expect(widestWord("  ")).toBe(1.02);
+  });
+
   it("slova svázaná pevnou mezerou počítá jako jedno", () => {
-    expect(widestWord("Přijďte v\u00a0pátek")).toBe(fitLine("v\u00a0pátek").width);
+    expect(widestWord("Přijďte v\u00a0pátek")).toBe(widestAdvance(["v\u00a0pátek"]));
     expect(fitLine("v\u00a0pátek").width).toBe(fitLine("v pátek").width);
   });
 });
 
-describe("stažená mezera za ď a ť", () => {
-  it("platí jen před písmenem", () => {
-    expect(CARON_GAP.test("ďt")).toBe(true);
-    expect(CARON_GAP.test("ťá")).toBe(true);
-    expect(CARON_GAP.test("ď ")).toBe(false);
-    expect(CARON_GAP.test("ď.")).toBe(false);
-    expect(CARON_GAP.test("dt")).toBe(false);
+describe("inkBox", () => {
+  it("řekne, kde na řádku leží kresba znaku", () => {
+    const [width, left, right, top] = displayMetrics.H;
+    const before = (advance("M") + advance("O") + advance("U") + advance("C") + kern("MO") + kern("OU") + kern("UC") + kern("CH")) / 1000;
+    const box = inkBox("Moucha", 4, { uppercase: true });
+    expect(box.start).toBeCloseTo(before + left / 1000, 4);
+    expect(box.width).toBeCloseTo((width - left - right) / 1000, 4);
+    expect(box.top).toBe(top / 1000);
   });
 
-  it("má ve stylech stejnou hodnotu jako ve výpočtu", () => {
-    // Testy se spouštějí z kořene repozitáře.
-    const css = readFileSync(resolve("src/app/globals.css"), "utf8");
-    const match = css.match(/\.hacek\s*\{\s*letter-spacing:\s*(-?[\d.]+)em/);
-    expect(Number(match?.[1])).toBe(CARON_TRACKING);
+  it("první znak začíná svým levým okrajem", () => {
+    expect(inkBox("MOUCHA", 0).start).toBe(displayMetrics.M[1] / 1000);
+  });
+
+  it("mimo řádek vrací nuly", () => {
+    expect(inkBox("MOUCHA", 6)).toEqual({ start: 0, width: 0, top: 0 });
+    expect(inkBox("MOUCHA", -1)).toEqual({ start: 0, width: 0, top: 0 });
   });
 });

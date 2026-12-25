@@ -1,101 +1,58 @@
 @import "tailwindcss";
 
 /*
- * Tiskovina: web sázený jako tištěný list. Papír, tiskařská čerň a jediná přímá barva navíc,
- * rumělka (barva muších očí ve značce). Barvy piv tu nejsou, patří k obsahu a slouží jen jako
- * vzorník u piv. Výchozí paleta, písma a velikosti Tailwindu jsou vypnuté, aby zbylo jen tohle.
+ * Plakát: sítotisk ve třech barvách na krémovém papíře.
+ * Žlutá je pivo, krémová pěna a papír, čerň tisková tuš. Rumělka je úder navíc
+ * (nálepka, muší oči, pozvánka). Jiné barvy web nemá, jen barvy piv z obsahu.
+ * Stejné hodnoty drží src/lib/palette.ts (hlídá to test).
  */
 @theme {
   --color-*: initial;
-  --color-papir: #f4f1ea;
-  --color-cern: #14120f;
-  /* čerň v rastru: popisky a druhotný text, na papíru 6,3 : 1 */
-  --color-sed: #5c584f;
-  /* vlasová linka pro jemné dělení, nenese žádný text */
-  --color-linka: #cdc8bc;
-  /* přímá barva; na papíru i s papírem na sobě 4,7 : 1 */
-  --color-rumelka: #c9311a;
+  --color-pivo: #ffc61a;
+  --color-tus: #15120e;
+  --color-pena: #fffaeb;
+  --color-rumelka: #d42a12;
 
+  /* Titulky: Bricolage Grotesque, zúžený tučný řez. Text: Instrument Sans. */
   --font-*: initial;
-  --font-titulek: var(--font-young-serif), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-text: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
-  --font-udaje: var(--font-chivo-mono), ui-monospace, Menlo, Consolas, monospace;
+  --font-display: var(--font-bricolage), "Arial Narrow", Impact, sans-serif;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
 
-  /* Stupnice velikostí: popisky a údaje pevné, sazba a titulky plynulé mezi 320 a 1600 px. */
-  --text-*: initial;
-  --text-popisek: 0.75rem;
-  --text-popisek--line-height: 1.4;
-  --text-popisek--letter-spacing: 0.08em;
-  --text-udaj: 0.9375rem;
-  --text-udaj--line-height: 1.4;
-  --text-zaklad: clamp(1.0625rem, 1.02rem + 0.22vw, 1.1875rem);
-  --text-zaklad--line-height: 1.5;
-  --text-perex: clamp(1.3125rem, 1.15rem + 0.8vw, 1.8125rem);
-  --text-perex--line-height: 1.32;
-  --text-mezititulek: clamp(1.625rem, 1.4rem + 1.1vw, 2.375rem);
-  --text-mezititulek--line-height: 1.08;
-  --text-mezititulek--letter-spacing: -0.01em;
-  --text-titulni: clamp(1.875rem, 1.2rem + 3.3vw, 4.125rem);
-  --text-titulni--line-height: 1.05;
-  --text-titulni--letter-spacing: -0.02em;
-  --text-pivo: clamp(2.25rem, 1.6rem + 3.2vw, 4.25rem);
-  --text-pivo--line-height: 0.98;
-  --text-pivo--letter-spacing: -0.02em;
-  --text-oddil: clamp(2.875rem, 1.6rem + 6.4vw, 7.5rem);
-  --text-oddil--line-height: 0.94;
-  --text-oddil--letter-spacing: -0.025em;
-
-  --ease-razny: cubic-bezier(0.2, 0.75, 0.25, 1);
-
-  --animate-rozbalit: rozbalit 0.2s var(--ease-razny);
-  --animate-otisk: otisk 0.34s var(--ease-razny) both;
-
-  @keyframes rozbalit {
-    from {
-      opacity: 0;
-      translate: 0 -0.5rem;
-    }
-  }
-
-  /* Razítko dopadne na papír: přiletí větší a průhledné, dosedne a lehce se zhoupne. */
-  @keyframes otisk {
-    from {
-      opacity: 0;
-      scale: 1.35;
-    }
-    55% {
-      opacity: 1;
-      scale: 0.96;
-    }
-  }
+  /*
+   * Stupnice velikostí. Textové stupně se s oknem skoro nemění, titulkové rostou
+   * s jeho šířkou. Titul oddílu má na počítači vlastní předpis (viz .titul).
+   */
+  --text-popisek: 0.8125rem;
+  --text-zaklad: 1.0625rem;
+  --text-perex: clamp(1.25rem, 1rem + 1.1vw, 1.75rem);
+  --text-heslo: clamp(2.375rem, 1.4rem + 4.2vw, 4.5rem);
+  --text-nadpis: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+  --text-nazev: clamp(3.25rem, 1.5rem + 7vw, 6.75rem);
+  --text-cislice: clamp(3.5rem, 1.6rem + 6.4vw, 7.25rem);
+  --text-poradi: clamp(4.75rem, 2rem + 12vw, 12.5rem);
+  --text-titul: clamp(4.25rem, 22vw, 11rem);
 }
 
 @layer base {
   :root {
-    /* okraj listu a mezera mezi sloupci mřížky */
-    --okraj: clamp(1.25rem, 4.4vw, 4rem);
-    --mezera: clamp(1rem, 2.2vw, 2rem);
-    /* výška živého záhlaví */
-    --hlavicka: 3.25rem;
-    /* odstup oddílu od sousedů nahoře i dole */
-    --oddil: clamp(3.5rem, 8vw, 7.5rem);
-    color-scheme: light;
+    /* okraj stránky, tloušťka linky, výška hlavičky a běžícího pásu, svislý rytmus oddílů */
+    --okraj: clamp(1rem, 3.4vw, 3rem);
+    --linka: 4px;
+    --hlavicka: 3.75rem;
+    --pas: 3.25rem;
+    --oddil: clamp(3.5rem, 8vw, 7rem);
   }
 
   @media (min-width: 48rem) {
     :root {
-      --hlavicka: 3.5rem;
+      --hlavicka: 4.25rem;
+      --pas: 3.75rem;
     }
   }
 
   html {
-    background: var(--color-papir);
-    /* Cíl odkazu zastaví kus pod živým záhlavím. */
-    scroll-padding-top: calc(var(--hlavicka) + 1.25rem);
-    /* Žádné dopočítané tučné ani kurzivní řezy, které písma nemají. */
-    font-synthesis: none;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
+    background: var(--color-pivo);
+    scroll-padding-top: calc(var(--hlavicka) + var(--linka));
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -105,299 +62,375 @@
   }
 
   body {
-    background: var(--color-papir);
-    color: var(--color-cern);
-    font-family: var(--font-text);
+    background: var(--color-pena);
+    color: var(--color-tus);
+    font-family: var(--font-sans);
     font-size: var(--text-zaklad);
-    line-height: var(--text-zaklad--line-height);
-    font-optical-sizing: auto;
+    line-height: 1.55;
+    font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-wrap: break-word;
   }
 
   ::selection {
-    background: var(--color-rumelka);
-    color: var(--color-papir);
+    background: var(--color-tus);
+    color: var(--color-pivo);
   }
 
+  /* Fokus: tmavý prstenec mezi dvěma světlými, takže je vidět na žluté, papíru, černé i červené. */
   :focus-visible {
-    outline: 2px solid var(--color-cern);
+    outline: 3px solid var(--color-tus);
     outline-offset: 3px;
+    box-shadow: 0 0 0 9px var(--color-pena);
   }
 
-  /* Cíl odkazu „Přeskočit na obsah“ fokus přijme, ale obrys kolem celé stránky nepotřebuje. */
   main:focus {
     outline: none;
-  }
-
-  h1,
-  h2,
-  h3 {
-    text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty;
+    box-shadow: none;
   }
 
   address {
     font-style: normal;
   }
 
-  abbr[title] {
-    text-decoration: none;
-  }
-
   /* Tailwind 4 tlačítkům nedává kurzor ruky. */
-  button:not(:disabled) {
+  button:not(:disabled),
+  label[for] {
     cursor: pointer;
   }
 }
 
-/* Popisek: verzálky neproporcionálním písmem. Rubriky, názvy sloupců, navigace. */
-@utility popisek {
-  font-family: var(--font-udaje);
-  font-size: var(--text-popisek);
-  line-height: var(--text-popisek--line-height);
-  letter-spacing: var(--text-popisek--letter-spacing);
-  text-transform: uppercase;
-  font-feature-settings: "case";
-  hyphens: manual;
-}
-
-/* Odstavec běžné sazby: v úzkém sloupci se slova dělí, aby pravý okraj nebyl příliš zubatý. */
-@utility sazba {
-  @media (max-width: 47.99rem) {
-    hyphens: auto;
-    hyphenate-limit-chars: 9 4 4;
-  }
-}
-
-/* List: obsah stránky v šířce archu. */
-@utility list {
-  width: 100%;
-  max-width: 100rem;
-  margin-inline: auto;
-  padding-inline: var(--okraj);
-}
-
 @layer components {
-  /* ── Ovládací prvky ───────────────────────────────────────────── */
+  /* ---------- Společné stavební prvky ---------- */
 
-  .preskocit {
-    position: absolute;
-    left: var(--okraj);
-    top: 0.5rem;
-    z-index: 50;
+  /* Sazební obrazec: okraje stránky a největší šířka. Plochy pod ním jdou od kraje do kraje. */
+  .sazba {
+    width: 100%;
+    max-width: 120rem;
+    margin-inline: auto;
+    padding-inline: var(--okraj);
+  }
+
+  /*
+   * Titulkové písmo verzálkami. Řádkování 0.9 je nejtěsnější, při kterém se akcenty
+   * (kroužek nad Ů sahá 0,846 čtverčíku nad účaří) nedotknou řádku nad sebou.
+   * Titulky se nedělí uprostřed slova; největší velikost, při které se nejdelší slovo ještě vejde,
+   * počítá src/lib/fit.ts z měr písma.
+   */
+  .titul,
+  .nadpis,
+  .pivo-nazev,
+  .pivo-cislo,
+  .pivo-udaje dd,
+  .cisla dd,
+  .adresa address,
+  .tabule-nadpis,
+  .tabule-radek,
+  .napis-radek,
+  .nalepka,
+  .znacka,
+  .odznak,
+  .pas-skupina,
+  .menu-tlacitko {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 0.9;
+    text-transform: uppercase;
+    hyphens: none;
+    overflow-wrap: normal;
+  }
+
+  /*
+   * Titul oddílu se láme jen v mezerách. Jeho velikost proto shora omezuje nejdelší slovo
+   * (--slovo ve čtverčících, počítá komponenta SectionTitle), aby se do sloupce vešel jakýkoli text.
+   */
+  .titul-obal {
+    container-type: inline-size;
+    width: 100%;
+  }
+
+  .titul {
+    font-size: min(var(--text-titul), calc(100cqi / var(--slovo, 1)));
+    text-wrap: balance;
+  }
+
+  @media (min-width: 64rem) {
+    .titul {
+      font-size: min(clamp(11rem, 12.2vw, 14.5rem), calc(100cqi / var(--slovo, 1)));
+    }
+  }
+
+  .nadpis {
+    font-size: var(--text-nadpis);
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+
+  /* Heslo: věta titulkovým písmem, ale malými písmeny, ať se dá číst jako věta. */
+  .heslo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--text-heslo);
+    line-height: 1;
+    text-wrap: balance;
+    hyphens: none;
+  }
+
+  .popisek {
+    font-size: var(--text-popisek);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .popisek-linka {
     display: flex;
     align-items: center;
-    min-height: 2.75rem;
-    padding: 0.5rem 1rem;
-    background: var(--color-cern);
-    color: var(--color-papir);
-    font-family: var(--font-udaje);
-    font-size: var(--text-popisek);
-    letter-spacing: var(--text-popisek--letter-spacing);
-    text-transform: uppercase;
-    translate: 0 -300%;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
   }
 
-  /* Světlý lem zakryje značku v záhlaví, přes kterou odkaz po zaměření leží. */
-  .preskocit:focus {
+  .popisek-linka::before {
+    content: "";
+    flex: none;
+    width: 2.5rem;
+    height: var(--linka);
+    background: currentColor;
+  }
+
+  .perex {
+    max-width: 34ch;
+    font-size: var(--text-perex);
+    font-weight: 500;
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+
+  .odstavec {
+    max-width: 60ch;
+    text-wrap: pretty;
+  }
+
+  .oddil {
+    padding-block: var(--oddil);
+  }
+
+  /* Tmavá plocha: obrácené barvy výběru i fokusu. */
+  .na-tmave {
+    background: var(--color-tus);
+    color: var(--color-pena);
+  }
+
+  .na-tmave ::selection {
+    background: var(--color-pivo);
+    color: var(--color-tus);
+  }
+
+  .na-tmave :focus-visible {
+    outline-color: var(--color-pivo);
+    box-shadow: 0 0 0 9px var(--color-tus);
+  }
+
+  /* Tlačítko: na hover se posune a ukáže se pod ním rumělka jako neslícovaný soutisk. */
+  .tlacitko {
+    --stin: var(--color-rumelka);
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 1.25rem;
+    border: var(--linka) solid var(--color-tus);
+    color: var(--color-tus);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      translate 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .tlacitko-plne {
+    background: var(--color-tus);
+    color: var(--color-pivo);
+  }
+
+  @media (hover: hover) {
+    .tlacitko:hover {
+      translate: -3px -3px;
+      box-shadow: 6px 6px 0 var(--stin);
+    }
+  }
+
+  .tlacitko:active {
     translate: 0 0;
-    outline-offset: 2px;
-    box-shadow: 0 0 0 0.75rem var(--color-papir);
+    box-shadow: none;
   }
 
   .sipka {
     flex: none;
-    width: 1em;
-    height: 1em;
-    transition: translate 0.2s var(--ease-razny);
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
-  :is(a, button):hover > .sipka[data-smer="right"] {
-    translate: 0.25em 0;
-  }
-
-  :is(a, button):hover > .sipka[data-smer="down"] {
-    translate: 0 0.2em;
-  }
-
-  :is(a, button):hover > .sipka[data-smer="up"] {
-    translate: 0 -0.2em;
-  }
-
-  :is(a, button):hover > .sipka[data-smer="up-right"] {
-    translate: 0.15em -0.15em;
-  }
-
-  .tlacitko {
+  .odkaz {
     display: inline-flex;
     align-items: center;
-    gap: 1.25rem;
-    min-height: 3.25rem;
-    padding: 0.75rem 1.25rem 0.75rem 1.375rem;
-    background: var(--color-cern);
-    color: var(--color-papir);
-    font-family: var(--font-udaje);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    /* dlouhý popisek se na úzké obrazovce zalomí, místo aby tlačítko přeteklo */
-    text-wrap: balance;
-    transition:
-      background-color 0.18s,
-      color 0.18s;
-  }
-
-  .tlacitko:hover {
-    background: var(--color-rumelka);
-  }
-
-  .tlacitko:active {
-    translate: 0 1px;
-  }
-
-  .tlacitko-papir {
-    background: var(--color-papir);
-    color: var(--color-cern);
-  }
-
-  .tlacitko-papir:hover {
-    background: var(--color-cern);
-    color: var(--color-papir);
-  }
-
-  /* Odkaz v textu: podtržení přímou barvou. */
-  .odkaz {
-    position: relative;
+    min-height: 2.75rem;
+    font-weight: 700;
     text-decoration: underline;
-    text-decoration-color: var(--color-rumelka);
-    text-decoration-thickness: 0.09em;
-    text-underline-offset: 0.2em;
-    transition: color 0.18s;
-  }
-
-  /* Řádek textu je nízký; plocha pro prst sahá nad něj i pod něj, aby měla aspoň 44 px. */
-  .odkaz::after {
-    content: "";
-    position: absolute;
-    inset: -0.875rem 0;
+    text-decoration-thickness: 0.14em;
+    text-underline-offset: 0.22em;
   }
 
   .odkaz:hover {
-    color: var(--color-rumelka);
+    background: var(--color-pivo);
   }
 
-  .odkaz:active {
-    text-decoration-thickness: 0.16em;
-  }
-
-  /* Druhé tlačítko: popisek se šipkou a linkou. */
-  .odkaz-sipka {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 2.75rem;
-    font-family: var(--font-udaje);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.5em;
+  /*
+   * Řádek roztažený přesně na šířku sloupce. Šířku kresby textu ve čtverčících (--sirka) a prázdný
+   * okraj prvního znaku (--odsazeni) počítá src/lib/fit.ts z měr písma včetně vyrovnání párů.
+   * Vyrovnání proto musí zůstat zapnuté a slitky vypnuté. Předek musí být kontejner
+   * (container-type: inline-size). Krátký text se neroztahuje donekonečna, strop je 17,5 % šířky.
+   */
+  .rozpal,
+  .napis-radek {
+    margin-left: calc(var(--odsazeni) * -1em);
+    font-kerning: normal;
+    font-variant-ligatures: none;
     white-space: nowrap;
-    transition: color 0.18s;
   }
 
-  .odkaz-sipka:hover {
-    color: var(--color-rumelka);
+  .rozpal {
+    font-size: min(calc(100cqi / var(--sirka) * 0.999), 17.5cqi);
   }
 
-  /* ── Stránka, která není ──────────────────────────────────────── */
+  /* ---------- Moucha ---------- */
 
-  .nenalezeno {
-    padding-block: var(--oddil);
+  .moucha {
+    --telo: var(--color-tus);
+    --kridla: var(--color-pena);
+    --oci: var(--color-rumelka);
+    display: block;
+    overflow: visible;
   }
 
-  /* ── Živé záhlaví ─────────────────────────────────────────────── */
+  .moucha-nohy {
+    stroke: var(--telo);
+  }
+
+  .moucha-telo {
+    fill: var(--telo);
+  }
+
+  .moucha-kridla {
+    fill: var(--kridla);
+  }
+
+  .moucha-oci {
+    fill: var(--oci);
+  }
+
+  /* Na papíře by krémová křídla zmizela, na černé tělo, na rumělce oči. */
+  .moucha-na-papire {
+    --kridla: var(--color-pivo);
+  }
+
+  .moucha-na-cerne {
+    --telo: var(--color-pivo);
+  }
+
+  .moucha-na-cervene {
+    --oci: var(--color-pivo);
+  }
+
+  /* ---------- Hlavička a navigace ---------- */
+
+  .preskocit {
+    position: absolute;
+    top: 0.5rem;
+    left: var(--okraj);
+    z-index: 60;
+    padding: 0.75rem 1rem;
+    background: var(--color-tus);
+    color: var(--color-pivo);
+    font-weight: 700;
+    translate: 0 -200%;
+  }
+
+  .preskocit:focus {
+    translate: 0 0;
+  }
 
   .hlavicka {
     position: sticky;
     top: 0;
-    z-index: 30;
-    background: var(--color-papir);
-    border-bottom: 1px solid var(--color-cern);
+    z-index: 40;
+    border-bottom: var(--linka) solid var(--color-tus);
+    background: var(--color-pena);
+  }
+
+  .hlavicka-radek {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: var(--hlavicka);
   }
 
   .znacka {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
     min-width: 0;
     min-height: 2.75rem;
-    font-family: var(--font-titulek);
-    font-size: 1.1875rem;
+    font-size: 1.375rem;
     line-height: 1;
-    letter-spacing: -0.01em;
     white-space: nowrap;
   }
 
-  /* Název, který se do záhlaví vedle navigace nevejde, končí výpustkou. Odstup drží háčky a dotahy. */
-  .znacka > span {
+  /* Dlouhý název se v hlavičce zkrátí výpustkou, navigace vedle něj zůstane celá. */
+  .hlavicka .znacka span {
     overflow: hidden;
-    padding-block: 0.3em;
+    padding-block: 0.2em;
     text-overflow: ellipsis;
   }
 
-  .znacka-moucha {
+  .hlavicka nav {
     flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
   }
 
-  /* V tiráži je místa dost: dlouhý název se tam nezkracuje, ale zalomí. */
-  .znacka-velka {
-    align-items: flex-start;
-    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
-    line-height: 1.05;
-    gap: 0.625rem;
-    white-space: normal;
+  .znacka .moucha {
+    flex: none;
+    width: 2.125rem;
+    height: 2.125rem;
+    transition: rotate 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
 
-  .znacka-velka > span {
-    overflow: visible;
-    padding-block: 0.08em 0;
-  }
-
-  .znacka-velka .znacka-moucha {
-    width: 1.2em;
-    height: 1.2em;
+  a.znacka:hover .moucha {
+    rotate: -18deg;
   }
 
   .menu-tlacitko {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
-    min-height: 2.75rem;
-    padding-left: 0.75rem;
-    font-family: var(--font-udaje);
-    font-size: var(--text-popisek);
-    font-weight: 500;
-    letter-spacing: var(--text-popisek--letter-spacing);
-    text-transform: uppercase;
+    gap: 0.7rem;
+    height: 2.75rem;
+    padding-inline: 0.9rem 0.8rem;
+    background: var(--color-tus);
+    color: var(--color-pena);
+    font-size: 1.25rem;
+    line-height: 1;
   }
 
   .menu-ikona {
     position: relative;
-    width: 1.25rem;
-    height: 0.5rem;
+    width: 1.375rem;
+    height: 0.875rem;
   }
 
   .menu-ikona::before,
@@ -405,11 +438,11 @@
     content: "";
     position: absolute;
     inset-inline: 0;
-    height: 1.5px;
+    height: var(--linka);
     background: currentColor;
     transition:
-      translate 0.2s var(--ease-razny),
-      rotate 0.2s var(--ease-razny);
+      top 0.2s ease,
+      rotate 0.2s ease;
   }
 
   .menu-ikona::before {
@@ -417,1360 +450,1465 @@
   }
 
   .menu-ikona::after {
-    bottom: 0;
+    top: calc(100% - var(--linka));
   }
 
   [aria-expanded="true"] > .menu-ikona::before {
-    translate: 0 0.203rem;
+    top: calc(50% - var(--linka) / 2);
     rotate: 45deg;
   }
 
   [aria-expanded="true"] > .menu-ikona::after {
-    translate: 0 -0.203rem;
+    top: calc(50% - var(--linka) / 2);
     rotate: -45deg;
   }
 
-  /* Na úzké obrazovce je navigace rozbalovací obsah listu pod záhlavím. */
-  .menu {
-    display: none;
-    position: absolute;
-    inset: 100% 0 auto;
-    padding: 0.25rem var(--okraj) 0.75rem;
-    background: var(--color-papir);
-    border-top: 1px solid var(--color-cern);
-    border-bottom: 4px solid var(--color-cern);
-  }
-
-  .menu[data-open="true"] {
-    display: block;
-    animation: var(--animate-rozbalit);
-  }
-
-  .menu li + li {
-    border-top: 1px solid var(--color-linka);
-  }
-
-  .menu a {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
-    padding-block: 0.8rem;
-    font-family: var(--font-titulek);
-    font-size: 1.875rem;
-    line-height: 1.1;
-    letter-spacing: -0.015em;
-  }
-
-  .menu a:hover {
-    color: var(--color-rumelka);
-  }
-
-  .menu-cislo {
-    font-family: var(--font-udaje);
-    font-size: var(--text-popisek);
-    letter-spacing: var(--text-popisek--letter-spacing);
-    color: var(--color-rumelka);
-  }
-
-  /* Podtržení je připravené u každé položky; vidět je u oddílu, který má čtenář před sebou. */
-  .menu-nazev {
-    text-decoration: underline transparent 2px;
-    text-underline-offset: 0.16em;
-    transition: text-decoration-color 0.18s;
-  }
-
-  .menu a[aria-current] .menu-nazev {
-    text-decoration-color: currentColor;
-  }
-
-  @media (min-width: 48rem) {
-    .menu-tlacitko {
+  /* Telefon: menu je žlutý arch přes celou obrazovku pod hlavičkou. */
+  @media (max-width: 47.99rem) {
+    .menu {
+      position: fixed;
+      inset: calc(var(--hlavicka) + var(--linka)) 0 0;
       display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0 var(--okraj) calc(var(--okraj) + env(safe-area-inset-bottom));
+      background: var(--color-pivo);
     }
 
-    .menu,
     .menu[data-open="true"] {
       display: flex;
-      position: static;
-      gap: clamp(1rem, 2.6vw, 2.5rem);
-      padding: 0;
-      border: 0;
-      animation: none;
-    }
-
-    .menu li + li {
-      border: 0;
+      animation: menu-dolu 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     .menu a {
-      align-items: center;
-      gap: 0.5rem;
-      min-height: 2.75rem;
-      padding-block: 0;
-      font-family: var(--font-udaje);
-      font-size: var(--text-popisek);
-      font-weight: 500;
-      letter-spacing: var(--text-popisek--letter-spacing);
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding-block: 1.1rem 0.95rem;
+      border-bottom: var(--linka) solid var(--color-tus);
+      font-family: var(--font-display);
+      font-size: clamp(2.75rem, 15vw, 4.5rem);
+      font-weight: 800;
+      line-height: 0.9;
       text-transform: uppercase;
     }
 
-    .menu a:hover {
+    .menu a:active {
+      background: var(--color-tus);
+      color: var(--color-pivo);
+    }
+
+    .menu-cislo {
+      padding: 0.25em 0.5em 0.2em;
+      font-family: var(--font-sans);
+      font-size: var(--text-popisek);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.09em;
+    }
+
+    /* Oddíl, který má čtenář právě před sebou, má číslo v černém štítku. */
+    .menu a[aria-current] .menu-cislo {
+      background: var(--color-tus);
+      color: var(--color-pivo);
+    }
+
+    .menu a:active .menu-cislo {
+      background: none;
       color: inherit;
     }
 
-    .menu-nazev {
-      text-decoration-thickness: 1.5px;
-      text-underline-offset: 0.55em;
+    .menu-pata {
+      min-height: 1.25rem;
+      font-size: var(--text-popisek);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
     }
 
-    .menu a:hover .menu-nazev {
-      text-decoration-color: var(--color-rumelka);
+    /* Pod otevřeným menu se stránka neposouvá. */
+    html:has(.menu[data-open="true"]) {
+      overflow: hidden;
     }
   }
 
-  /* ── Úvod: titulní strana ─────────────────────────────────────── */
+  /* Počítač: řádek odkazů, pod ukazatelem žlutý štítek. */
+  @media (min-width: 48rem) {
+    .znacka {
+      font-size: 1.625rem;
+    }
 
-  .uvod {
-    overflow-x: clip;
-    padding-bottom: clamp(3rem, 7vw, 6rem);
+    .znacka .moucha {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .menu-tlacitko,
+    .menu-cislo,
+    .menu-pata {
+      display: none;
+    }
+
+    .menu ul {
+      display: flex;
+      gap: clamp(0rem, 1vw, 0.75rem);
+      margin-right: -0.75rem;
+    }
+
+    .menu a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding-inline: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Oddíl, který má čtenář právě před sebou, je podtržený tlustou linkou. */
+    .menu a[aria-current] {
+      box-shadow: inset 0 calc(var(--linka) * -1) 0 var(--color-tus);
+    }
+
+    .menu a:hover {
+      background: var(--color-pivo);
+    }
+
+    .menu a:active {
+      background: var(--color-tus);
+      color: var(--color-pivo);
+    }
   }
 
-  .titul-obal {
-    container-type: inline-size;
-    border-top: 1px solid var(--color-cern);
+  /* ---------- Úvod: plakát ---------- */
+
+  .plakat {
+    overflow: clip;
+    background: var(--color-pivo);
   }
 
   /*
-   * Název vyplní šířku listu od okraje k okraji: velikost písma = šířka listu / šířka názvu
-   * ve čtverčících. Šířku (--sirka), levý okraj kresby prvního písmene (--odsazeni) a prostrkání
-   * (--prostrkani) dodává stránka z měr písma (src/lib/fit.ts), takže to platí pro jakýkoli název.
-   * Velmi krátký název se zastaví na 42 % šířky listu, aby nebyl vyšší než obrazovka.
-   * Výška řádku 0,82 em sahá od horní linky verzálek po účaří, takže mezery nad a pod názvem jsou
-   * stejné; háčky nad verzálkami (--vrch) a dotahy pod účaří (--spodek) si místo přidají.
+   * Plakát s pásem pod sebou vyplní první obrazovku; na výšku postaveném tabletu jen tolik, kolik potřebuje.
+   *
+   * Název: každý řádek je roztažený na šířku sloupce, řádky proto mají různě velké písmo.
+   * Na širokém nízkém okně by se celý název na obrazovku nevešel; pak se všechny řádky zmenší
+   * stejným poměrem a blok zůstane vlevo. --na-nazev je výška, která na název zbývá pod
+   * hlavičkou a záhlavím plakátu, --pomer výška bloku při šířce sloupce 1 a --nazev šířka,
+   * kterou blok nakonec má. Poměr, řádkování a místo nad řádky s háčky (--nad) počítá
+   * z měr písma src/lib/poster.ts.
    */
-  .titul {
-    --odstup: max(0.095em, 0.625rem);
-    --nad: calc(var(--odstup) + max(0em, (var(--vrch) - 0.8) * 1em));
-    position: relative;
-    margin-left: calc(var(--odsazeni) * -1em);
-    padding-block: var(--nad) calc(var(--odstup) - 0.07em + max(0em, (var(--spodek) - 0.02) * 1em));
-    font-family: var(--font-titulek);
-    font-size: 23vw;
-    font-size: min(42cqi, calc(100cqi / var(--sirka)));
-    line-height: 0.82;
-    letter-spacing: calc(var(--prostrkani) * 1em);
-    white-space: nowrap;
-  }
-
-  /*
-   * Moucha sedí na posledním písmeni, tam, kde značky nosí ®: kousek vpravo od jeho středu
-   * (--posledni-sirka je šířka jeho kresby) a nohama na jeho horním okraji (--posledni-vrch).
-   * U písmene s horním dotahem sedí ve střední výšce písma, aby nevylétla nad název.
-   * Rozměry jsou v em, aby rostla s názvem; na telefonu má nejmenší velikost, při které je poznat.
-   */
-  .titul-moucha {
-    --moucha: max(0.215em, 1.75rem);
-    position: absolute;
-    right: calc(var(--posledni-sirka) * 0.435em - var(--moucha) / 2);
-    top: calc(var(--nad) + (0.798 - min(var(--posledni-vrch), 0.56)) * 1em - var(--moucha));
-    width: var(--moucha);
-    aspect-ratio: 1;
-    rotate: -24deg;
-    letter-spacing: 0;
-  }
-
-  .titul-moucha svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    /* Světlý obrys kolem celé mouchy, aby byla vidět i tam, kde překrývá písmeno. */
-    filter: drop-shadow(0.035em 0 0 var(--color-papir)) drop-shadow(-0.035em 0 0 var(--color-papir))
-      drop-shadow(0 0.035em 0 var(--color-papir)) drop-shadow(0 -0.035em 0 var(--color-papir));
-    font-size: 1rem;
-    pointer-events: none;
-    /* návrat na místo: s rozmyslem a pomalu */
-    transition:
-      translate 0.9s var(--ease-razny) 1.2s,
-      rotate 0.9s var(--ease-razny) 1.2s;
-  }
-
-  /* Kdo se po mouše ožene ukazatelem, tomu uletí. */
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .titul-moucha:hover svg {
-      translate: -260% -30%;
-      rotate: -80deg;
-      transition-duration: 0.22s;
-      transition-delay: 0s;
-    }
-  }
-
-  .linka-dvojita {
-    height: 9px;
-    border-top: 5px solid var(--color-cern);
-    border-bottom: 1px solid var(--color-cern);
-  }
-
-  .uvod-mrizka {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "zprava zprava"
-      "akce razitko"
-      "cep cep";
-    column-gap: var(--mezera);
-    padding-top: clamp(1.5rem, 3.4vw, 3rem);
-  }
-
-  .uvod-zprava {
-    grid-area: zprava;
-    text-wrap: balance;
-  }
-
-  .uvod-akce {
-    grid-area: akce;
+  .plakat-arch {
+    --na-nazev: max(100svh - var(--hlavicka) - var(--linka) - 6rem, 13rem);
+    --nazev: min(100cqi, var(--na-nazev) / var(--pomer));
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    min-height: calc(100svh - var(--hlavicka) - var(--linka) - var(--pas));
+    container-type: inline-size;
   }
 
-  .uvod-razitko {
-    grid-area: razitko;
-    align-self: center;
-    margin-top: 1.25rem;
-    margin-right: 0.25rem;
+  @media (min-width: 40rem) {
+    .plakat-arch {
+      min-height: min(calc(100svh - var(--hlavicka) - var(--linka) - var(--pas)), calc(46vw + 20rem));
+    }
   }
 
-  .uvod-cep {
-    grid-area: cep;
-    margin-top: 3rem;
+  .plakat-zahlavi {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.3rem 1rem;
+    padding-block: 0.8rem 0.7rem;
+    border-bottom: var(--linka) solid var(--color-tus);
+    font-size: var(--text-popisek);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  /* Stav otevření doplní až prohlížeč; řádek na něj čeká, aby stránka neposkočila. */
+  .plakat-stav {
+    grid-column: 1 / -1;
+    min-height: 1.25em;
   }
 
   @media (min-width: 48rem) {
-    .uvod-mrizka {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      grid-template-areas:
-        "zprava zprava zprava zprava zprava zprava zprava zprava zprava razitko razitko razitko"
-        "akce akce akce akce akce akce akce akce akce razitko razitko razitko"
-        "cep cep cep cep cep cep cep cep cep cep cep cep";
+    .plakat-zahlavi {
+      grid-template-columns: 1fr auto 1fr;
     }
 
-    .uvod-akce {
-      flex-direction: row;
-      align-items: center;
-      gap: 2rem;
-    }
-
-    .uvod-razitko {
-      align-self: start;
+    .plakat-stav {
+      grid-column: auto;
       justify-self: end;
-      margin-top: 0.25rem;
+      text-align: right;
     }
   }
 
-  @media (min-width: 64rem) {
-    .uvod-mrizka {
-      grid-template-areas:
-        "zprava zprava zprava zprava zprava zprava zprava razitko razitko cep cep cep"
-        "akce akce akce akce akce akce akce razitko razitko cep cep cep";
-      grid-template-rows: auto 1fr;
-    }
-
-    .uvod-razitko {
-      justify-self: center;
-      margin-top: 1rem;
-    }
-
-    .uvod-cep {
-      margin-top: 0.375rem;
-    }
+  .stav a {
+    text-underline-offset: 0.25em;
   }
 
-  /* Přehled piv na čepu: řádky lístku s vytečkovanou linkou mezi názvem a údajem. */
-  .cep-polozka {
-    display: grid;
-    grid-template-columns: 1.25rem auto minmax(1rem, 1fr) auto;
-    grid-template-areas:
-      "cislo nazev tecky udaj"
-      ". styl styl styl";
-    align-items: baseline;
-    column-gap: 0.5rem;
-    padding-block: 0.7rem 0.75rem;
-    border-bottom: 1px solid var(--color-linka);
+  .stav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.14em;
   }
 
-  /*
-   * Tečky stojí spodní hranou na účaří prvního řádku názvu, stejně jako údaj vpravo.
-   * Když se dlouhý název zalomí, zůstávají tak i s údajem u jeho prvního řádku.
-   */
-  .cep-polozka::after {
-    content: "";
-    grid-area: tecky;
-    align-self: baseline;
-    height: 0.3em;
-    background: radial-gradient(circle, var(--color-cern) 0.75px, transparent 1px) left center / 6px 2px repeat-x;
-    opacity: 0.55;
-  }
-
-  .cep-cislo {
-    grid-area: cislo;
-    font-family: var(--font-udaje);
-    font-size: var(--text-popisek);
-    color: var(--color-rumelka);
-  }
-
-  .cep-nazev {
-    grid-area: nazev;
-    font-family: var(--font-titulek);
-    font-size: 1.375rem;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-    transition: color 0.18s;
-  }
-
-  .cep-udaj {
-    grid-area: udaj;
-    font-family: var(--font-udaje);
-    font-size: var(--text-udaj);
-  }
-
-  .cep-styl {
-    grid-area: styl;
-    font-family: var(--font-udaje);
-    font-size: var(--text-popisek);
-    letter-spacing: var(--text-popisek--letter-spacing);
-    text-transform: uppercase;
-    color: var(--color-sed);
-  }
-
-  .cep-polozka:hover .cep-nazev {
-    color: var(--color-rumelka);
-  }
-
-  /* ── Razítko se stavem otevření ───────────────────────────────── */
-
-  .razitko {
-    position: relative;
-    width: clamp(9.25rem, 7rem + 7vw, 12.5rem);
-    aspect-ratio: 1;
-    rotate: -9deg;
-    /* prázdný otisk, dokud není znám čas */
-    color: var(--color-linka);
-    /* barva se s podkladem násobí jako při soutisku */
-    mix-blend-mode: multiply;
-  }
-
-  .razitko[data-stav="otevreno"] {
-    color: var(--color-rumelka);
-  }
-
-  .razitko[data-stav="zavreno"] {
-    color: var(--color-cern);
-  }
-
-  .razitko > svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .razitko[data-stav] > svg {
-      animation: var(--animate-otisk);
-    }
-  }
-
-  .razitko text {
-    fill: currentColor;
-    font-family: var(--font-udaje);
-  }
-
-  .razitko-stav {
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-
-  .razitko-cas {
-    font-weight: 500;
-  }
-
-  /* velikost písma na oblouku nastavuje kresba podle délky textu (src/lib/stamp.ts) */
-  .razitko-misto {
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-
-  .razitko-moucha {
-    --moucha-oko: currentColor;
-    --moucha-papir: transparent;
-  }
-
-  /* Nejužší telefony: tlačítka i razítko se zmenší, aby se vedle sebe vešly bez zalomení. */
-  @media (max-width: 22.49rem) {
-    .razitko {
-      width: 8rem;
-      margin-right: 0;
-    }
-
-    .uvod-akce :is(.tlacitko, .odkaz-sipka) {
-      letter-spacing: 0.04em;
-    }
-
-    .uvod-akce .tlacitko {
-      gap: 0.625rem;
-      padding-inline: 0.875rem;
-    }
-
-    .uvod-akce .odkaz-sipka {
-      gap: 0.5rem;
-    }
-  }
-
-  /* Stav jako řádek textu u otevírací doby. */
-  .stav {
-    min-height: 1.4em;
-    font-family: var(--font-udaje);
-    font-size: var(--text-udaj);
-    line-height: 1.4;
-  }
-
-  .stav p {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.4em;
-    hyphens: manual;
-  }
-
-  .stav strong {
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .stav-znacka {
-    align-self: center;
-    width: 0.6em;
-    height: 0.6em;
-    margin-right: 0.15em;
-    border: 1.5px solid currentColor;
+  /* Plný puntík = otevřeno, prázdný kroužek = zavřeno; totéž říká text. */
+  .stav-znak {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.55em;
+    border: 0.16em solid currentColor;
     border-radius: 50%;
   }
 
-  .stav [data-open="true"] {
-    color: var(--color-rumelka);
+  .stav[data-open="true"] .stav-znak {
+    border-color: var(--color-rumelka);
+    background: var(--color-rumelka);
+    animation: stav-tep 2.4s ease-out infinite;
   }
 
-  .stav [data-open="true"] .stav-znacka {
-    background: currentColor;
+  .napis {
+    padding-block: clamp(0.4rem, 1.4vw, 1.25rem) clamp(0.25rem, 0.9vw, 0.75rem);
   }
 
-  /* ── Oddíly ───────────────────────────────────────────────────── */
-
-  /*
-   * Po skoku z navigace má pod záhlavím stát silná linka oddílu, ne jeho prázdný horní odstup
-   * a nad ním konec předchozího oddílu. Záporný okraj cíle proto odstup odečte.
-   */
-  .oddil {
-    padding-block: var(--oddil);
-    scroll-margin-top: calc(0.5rem - var(--oddil));
-  }
-
-  /* ── Pivní lístek ─────────────────────────────────────────────── */
-
-  .listek {
-    margin-top: clamp(2.5rem, 5vw, 4.5rem);
-  }
-
-  .pivo {
-    display: grid;
-    row-gap: 1.25rem;
-    padding-bottom: 2.25rem;
-    border-top: 1px solid var(--color-cern);
-    /* po skoku z přehledu „Na čepu“ splyne horní linka piva s linkou záhlaví */
-    scroll-margin-top: -1.25rem;
-  }
-
-  /* Vzorek barvy piva: plocha v barvě piva, nahoře proužek pěny, v ní pořadové číslo. */
-  .vzorek {
-    position: relative;
-    min-height: 6.5rem;
-    overflow: hidden;
-    background: var(--pivo);
-    border: solid var(--color-cern);
-    border-width: 0 1px 1px;
-  }
-
-  .vzorek::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 1.25rem;
-    background: var(--color-papir);
-    border-bottom: 1px solid var(--color-cern);
-    transform-origin: top;
-    transition: scale 0.4s var(--ease-razny);
-  }
-
-  .vzorek > span {
-    position: absolute;
-    left: 0.875rem;
-    bottom: 0.5rem;
-    font-family: var(--font-titulek);
-    font-size: clamp(3.25rem, 2.2rem + 4vw, 6rem);
-    line-height: 0.8;
-    font-variant-numeric: lining-nums;
-    color: var(--color-cern);
-  }
-
-  .vzorek[data-pismo="papir"] > span {
-    color: var(--color-papir);
-  }
-
-  /* Sezónní speciál ještě barvu nemá: prázdný šrafovaný vzorek. */
-  .vzorek-prazdny {
-    background: repeating-linear-gradient(-45deg, transparent 0 9px, var(--color-cern) 9px 10px);
-  }
-
-  .vzorek-prazdny > span {
-    padding: 0 0.12em 0.04em;
-    background: var(--color-papir);
-    left: 0.5rem;
-  }
-
-  /* Při najetí pěna povyroste. */
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .pivo:hover .vzorek::before {
-      scale: 1 1.6;
-    }
-  }
-
-  .pivo-text {
-    min-width: 0;
-  }
-
-  .udaje {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--mezera);
-    align-content: start;
-  }
-
-  .udaje dt {
-    color: var(--color-sed);
-  }
-
-  .udaje dd {
-    margin-top: 0.125rem;
-    font-family: var(--font-udaje);
-    font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
-    line-height: 1.15;
-    letter-spacing: -0.04em;
-    word-spacing: -0.22em;
-    white-space: nowrap;
-  }
-
-  .udaje-jednotka {
-    margin-left: 0.3em;
-    font-size: 0.5em;
-    letter-spacing: 0.08em;
-  }
-
-  /* Stupnice hořkosti: sloupec rtuti nad linkou. */
-  .stupnice {
+  .napis-radek {
     position: relative;
     display: block;
-    height: 0.4375rem;
-    margin-top: 0.5rem;
-    border-bottom: 1px solid var(--color-cern);
+    padding-top: calc(var(--nad) * 1em);
+    font-size: calc(var(--nazev) / var(--sirka) * 0.999);
+    line-height: var(--radkovani);
   }
 
-  .stupnice::before {
-    content: "";
+  /*
+   * Moucha, která si na plakát sedla: na dřík písmene, takže je celá na černé (kde přesně,
+   * počítá src/lib/poster.ts). Tělo má v barvě plakátu, jako by ho někdo z písmene vyřízl.
+   * Když se k ní přiblíží ukazatel, uletí.
+   */
+  .pristani {
     position: absolute;
-    inset: 0 auto 0 0;
-    width: calc(var(--podil) * 100%);
-    background: var(--color-cern);
+    top: calc(var(--shora) * 1em);
+    left: calc(var(--vlevo) * 1em);
+    width: 0.13em;
+    aspect-ratio: 1;
   }
 
-  .pivo-sezonni {
-    border-bottom: 1px solid var(--color-cern);
+  .pristani .moucha {
+    --telo: var(--color-pivo);
+    rotate: 24deg;
+    transition:
+      translate 0.5s cubic-bezier(0.5, -0.3, 0.3, 1),
+      rotate 0.5s ease,
+      scale 0.5s ease,
+      opacity 0.3s ease 0.2s;
+    animation: moucha-zije 7s ease-in-out infinite;
   }
 
-  .pivo:target .vzorek > span {
-    text-decoration: underline;
-    text-decoration-thickness: 0.06em;
-    text-underline-offset: 0.08em;
+  @media (hover: hover) {
+    .pristani:hover .moucha {
+      translate: 260% -330%;
+      rotate: 62deg;
+      scale: 0.7;
+      opacity: 0;
+      animation: none;
+    }
   }
 
-  @media (min-width: 48rem) {
-    .pivo {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--mezera);
-      row-gap: 1.5rem;
-      padding-bottom: 0;
+  .plakat-pata {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.75rem;
+    padding-block: clamp(1rem, 2.2vw, 1.75rem) clamp(1.25rem, 2.6vw, 2.25rem);
+    border-top: var(--linka) solid var(--color-tus);
+  }
+
+  /* Obal hesla a nálepky; nálepka v něm plave vpravo a obal ji musí obsáhnout celou. */
+  .plakat-heslo {
+    display: flow-root;
+  }
+
+  .plakat-heslo .heslo {
+    max-width: 19ch;
+  }
+
+  /* Nálepka: text hesla ji obtéká po kružnici. */
+  .nalepka {
+    display: grid;
+    place-items: center;
+    float: right;
+    width: 6.6em;
+    aspect-ratio: 1;
+    margin: -1.9em -0.2em 0.1em 0.5em;
+    padding: 0.9em;
+    border-radius: 50%;
+    shape-outside: circle(50%);
+    background: var(--color-rumelka);
+    color: var(--color-pena);
+    font-size: clamp(1.125rem, 0.75rem + 1.5vw, 2.125rem);
+    line-height: 0.92;
+    text-align: center;
+    rotate: -11deg;
+    animation: nalepka-bum 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.35s backwards;
+  }
+
+  /* Dlouhé slovo písmo v nálepce zmenší (--slovo počítá Poster), nálepka sama zůstává stejně velká. */
+  .nalepka span {
+    max-width: calc(4.9em * var(--slovo, 1));
+    font-size: calc(1em / var(--slovo, 1));
+    text-wrap: balance;
+  }
+
+  .plakat-tlacitka {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .plakat-tlacitka {
+      flex-direction: row;
     }
 
-    .vzorek {
-      grid-column: 1 / span 3;
-      grid-row: 1 / span 2;
-      min-height: 11rem;
-      border-width: 0 1px;
-    }
-
-    .vzorek::before {
-      height: 1.75rem;
-    }
-
-    .pivo-text {
-      grid-column: 4 / -1;
-      padding-top: 1.75rem;
-    }
-
-    .udaje {
-      grid-column: 4 / span 6;
-      padding-bottom: 2.25rem;
-    }
-
-    .pivo-sezonni .pivo-text {
-      padding-block: 2.5rem;
+    .plakat-tlacitka .tlacitko {
+      min-width: 14rem;
     }
   }
 
   @media (min-width: 64rem) {
-    .pivo {
-      row-gap: 0;
+    .plakat-pata {
+      flex-direction: row;
+      align-items: flex-end;
+      gap: var(--okraj);
+      min-height: 13rem;
     }
 
-    .vzorek {
-      grid-row: auto;
-      min-height: 13.5rem;
+    .plakat-heslo {
+      flex: 1;
+      align-self: flex-start;
     }
 
-    .pivo-text {
-      grid-column: 4 / span 6;
-      padding-block: 2.25rem 2.75rem;
+    .plakat-heslo .heslo {
+      max-width: 21ch;
     }
 
-    .udaje {
-      grid-column: 10 / -1;
-      padding-block: 2.75rem;
-    }
-
-    .pivo-sezonni .pivo-text {
-      grid-column: 4 / span 7;
+    /*
+     * Nálepka je přilepená přes pravý dolní roh názvu. Kde název nezabere celou šířku (--volno),
+     * vyroste do volného místa vedle něj, postaví se doprostřed a povyleze nad linku,
+     * aby byla na první obrazovce vidět celá.
+     */
+    .nalepka {
+      --volno: calc(100cqi - var(--nazev));
+      position: absolute;
+      top: calc(-4.6em - min(var(--volno) * 0.3, 2.4em));
+      right: max(1.5cqi, calc((var(--volno) - 6.6em) / 2));
+      float: none;
+      margin: 0;
+      font-size: clamp(clamp(1.125rem, 0.75rem + 1.5vw, 2.125rem), calc(var(--volno) * 0.62 / 6.6), 3.3rem);
     }
   }
 
-  /* ── Příběh ───────────────────────────────────────────────────── */
+  /* ---------- Běžící pás ---------- */
 
-  .pribeh {
-    display: grid;
-    gap: 1.5rem var(--mezera);
-    margin-top: clamp(2rem, 4.4vw, 4rem);
+  .pas {
+    position: relative;
+    display: flex;
+    height: var(--pas);
+    overflow: clip;
+    background: var(--color-tus);
+    color: var(--color-pivo);
   }
 
-  .pribeh-perex {
-    font-size: var(--text-perex);
-    line-height: var(--text-perex--line-height);
-  }
-
-  /* Iniciála přes tři řádky, tištěná přímou barvou. */
-  .pribeh-perex::first-letter {
-    float: left;
-    margin: 0.06em 0.09em 0 -0.02em;
-    font-family: var(--font-titulek);
-    font-size: 4.05em;
-    line-height: 0.76;
-    color: var(--color-rumelka);
+  .pas-okno {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    overflow: clip;
   }
 
   /*
-   * Na nejužších telefonech by vedle třířádkové iniciály nezbylo místo na „2019 z jednoduché“
-   * (pevné mezery to drží pohromadě) a řádek před tím by zůstal skoro prázdný. Iniciála je tu
-   * proto jen přes dva řádky a perex o stupeň menší.
+   * Stopa se posouvá o jednu skupinu položek a pak začne znovu, takže pás navazuje.
+   * Počet skupin (--kopii) a položek (--polozek) dodává komponenta Ticker; delší lístek běží déle.
    */
-  @media (max-width: 22.49rem) {
-    .pribeh-perex {
-      font-size: 1.25rem;
-    }
-
-    .pribeh-perex::first-letter {
-      font-size: 2.62em;
-    }
-  }
-
-  .pribeh-odstavec {
-    max-width: 36rem;
-  }
-
-  .pribeh-zaver {
-    font-family: var(--font-titulek);
-    font-size: var(--text-mezititulek);
-    line-height: 1.12;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
-  }
-
-  /* Rytina mouchy jako obrázek v naučném slovníku. */
-  .pribeh-rytina {
+  .pas-stopa {
     display: flex;
-    align-items: flex-end;
-    gap: 1rem;
-  }
-
-  .pribeh-rytina svg {
     flex: none;
-    width: clamp(7rem, 30vw, 9.5rem);
-    aspect-ratio: 1;
+    width: max-content;
+    animation: pas-bezi calc(var(--polozek, 4) * 13s) linear infinite;
   }
 
-  .pribeh-rytina figcaption {
-    padding-bottom: 0.5rem;
-    color: var(--color-sed);
+  .pas-skupina,
+  .pas-skupina ul,
+  .pas-skupina li {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  .pas-skupina {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .pas-skupina li {
+    gap: 0.45em;
+  }
+
+  .pas-skupina strong {
+    font-weight: 800;
+  }
+
+  .pas-skupina li span {
+    color: var(--color-pena);
+  }
+
+  .pas-stitek {
+    margin-inline: 0.75em 0.1em;
+    padding: 0.22em 0.4em 0.16em;
+    background: var(--color-pivo);
+    color: var(--color-tus);
+  }
+
+  .pas-hvezda {
+    flex: none;
+    width: 0.62em;
+    height: 0.62em;
+    margin-inline: 0.75em 0.3em;
+    color: var(--color-rumelka);
+  }
+
+  .pas-skupina > .pas-hvezda {
+    margin-right: 0;
+  }
+
+  /* Ovladač leží přes pravý konec pásu. Skutečné pole je skryté, vidět je jeho popisek. */
+  .pas-prepinac {
+    position: absolute;
+    right: 0;
+    width: var(--pas);
+    height: var(--pas);
+    opacity: 0;
+  }
+
+  .pas-ovladac {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--pas);
+    height: var(--pas);
+    border-left: var(--linka) solid var(--color-pivo);
+    background: var(--color-tus);
+    color: var(--color-pivo);
+  }
+
+  .pas-ovladac svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: currentColor;
+  }
+
+  .pas-ikona-start,
+  .pas-prepinac:checked + .pas-ovladac .pas-ikona-stop {
+    display: none;
+  }
+
+  .pas-prepinac:checked + .pas-ovladac .pas-ikona-start {
+    display: inline;
+  }
+
+  .pas-ovladac:hover {
+    background: var(--color-pivo);
+    color: var(--color-tus);
+  }
+
+  .pas-prepinac:focus-visible + .pas-ovladac {
+    outline: 3px solid var(--color-pivo);
+    outline-offset: -7px;
+  }
+
+  .pas:hover .pas-stopa,
+  .pas-prepinac:checked ~ .pas-okno .pas-stopa {
+    animation-play-state: paused;
+  }
+
+  /* ---------- Piva: výčepní lístek ---------- */
+
+  .piva-hlava {
+    display: grid;
+    gap: 1.25rem var(--okraj);
+    padding-block: var(--oddil) clamp(1.75rem, 3.4vw, 3rem);
+  }
+
+  @media (min-width: 64rem) {
+    .piva-hlava {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+    }
+
+    .piva-hlava .perex {
+      padding-bottom: 0.6rem;
+    }
+  }
+
+  .listek {
+    border-top: var(--linka) solid var(--color-tus);
+  }
+
+  /* Každé pivo má plochu ve své barvě (--barva z obsahu). */
+  .pivo {
+    border-bottom: var(--linka) solid var(--color-tus);
+    background: var(--barva);
+    color: var(--color-tus);
+    scroll-margin-top: calc(var(--hlavicka) + var(--linka));
+  }
+
+  .pivo[data-plocha="tmava"] {
+    color: var(--color-pena);
+  }
+
+  .pivo[data-plocha="tmava"] ::selection {
+    background: var(--color-pivo);
+    color: var(--color-tus);
+  }
+
+  .pivo-mrizka {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "cislo styl"
+      "nazev nazev"
+      "popis popis"
+      "udaje udaje";
+    align-items: end;
+    column-gap: 1rem;
+    padding-block: clamp(1.5rem, 3.2vw, 2.75rem) clamp(1.75rem, 3.6vw, 3.25rem);
+  }
+
+  .pivo-text {
+    display: contents;
+  }
+
+  .pivo-cislo {
+    grid-area: cislo;
+    font-size: var(--text-poradi);
+    line-height: 0.8;
+  }
+
+  .pivo-styl {
+    grid-area: styl;
+    justify-self: end;
+    padding-bottom: 0.45rem;
+    text-align: right;
+  }
+
+  /* Název se láme jen v mezerách; nejdelší slovo (--slovo) určuje, jak velký smí být. */
+  .pivo-nazev-obal {
+    grid-area: nazev;
+    container-type: inline-size;
+  }
+
+  .pivo-nazev {
+    margin-top: 0.38em;
+    font-size: min(var(--text-nazev), calc(100cqi / var(--slovo, 1)));
+  }
+
+  .pivo-popis {
+    grid-area: popis;
+    max-width: 56ch;
+    margin-top: 0.9rem;
+    text-wrap: pretty;
+  }
+
+  .pivo-udaje {
+    display: grid;
+    grid-area: udaje;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 1.4rem;
+    border-top: var(--linka) solid currentColor;
+  }
+
+  /* V kódu je popisek před číslem (dt, dd), na oko je číslo nahoře. */
+  .pivo-udaje > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    min-width: 0;
+    padding-top: 0.9rem;
+    container-type: inline-size;
+  }
+
+  /* Číslo se nedotýká dělicí linky: mezera je z obou stran stejná. */
+  .pivo-udaje > div:first-child {
+    padding-right: 1rem;
+  }
+
+  .pivo-udaje > div + div {
+    padding-left: 1rem;
+    border-left: var(--linka) solid currentColor;
+  }
+
+  /* Čísla mají na celém lístku stejnou velikost: řídí se nejširším údajem (--udaj počítá BeerList). */
+  .pivo-udaje dd {
+    font-size: min(var(--text-cislice), calc(100cqi / var(--udaj, 1)));
+    line-height: 0.85;
+    white-space: nowrap;
+  }
+
+  .pivo-jednotka {
+    font-size: 0.36em;
+    text-decoration: none;
+  }
+
+  /* Hořkost i na oko: tlustý pruh na tenké lince, délka podle IBU. */
+  .pivo-horkost {
+    display: block;
+    height: 0.875rem;
+    margin-top: 0.6rem;
+    background:
+      linear-gradient(currentColor, currentColor) left center / calc(var(--podil) * 100%) 100% no-repeat,
+      linear-gradient(currentColor, currentColor) left center / 100% var(--linka) no-repeat;
+  }
+
+  @media (min-width: 40rem) {
+    .pivo-mrizka {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+      grid-template-areas:
+        "cislo text"
+        ".     udaje";
+      align-items: start;
+      column-gap: var(--okraj);
+    }
+
+    .pivo-text {
+      display: block;
+      grid-area: text;
+    }
+
+    .pivo-nazev {
+      margin-top: 0;
+    }
+
+    .pivo-styl {
+      justify-self: start;
+      margin-top: 0.9rem;
+      padding-bottom: 0;
+      text-align: left;
+    }
+
+    .pivo-udaje > div:first-child {
+      padding-right: var(--okraj);
+    }
+
+    .pivo-udaje > div + div {
+      padding-left: var(--okraj);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .pivo-mrizka {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 6fr) minmax(0, 4fr);
+      grid-template-areas: "cislo text udaje";
+    }
+
+    .pivo-udaje {
+      margin-top: 0;
+      border-top: 0;
+    }
+
+    .pivo-udaje > div {
+      padding-top: 0;
+    }
+
+    .pivo-udaje > div:first-child {
+      padding-right: 1.25rem;
+    }
+
+    .pivo-udaje > div + div {
+      padding-left: 1.25rem;
+    }
+  }
+
+  .sezona {
+    border-bottom: var(--linka) solid var(--color-tus);
+  }
+
+  .sezona-radek {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    column-gap: 1rem;
+    padding-block: clamp(1.5rem, 3.2vw, 2.75rem) clamp(1.75rem, 3.6vw, 3.25rem);
+  }
+
+  /* Plus místo pořadového čísla: další piva navíc. */
+  .sezona-plus {
+    width: 0.46em;
+    height: 0.46em;
+    margin-top: 0.06em;
+    color: var(--color-rumelka);
+    font-size: var(--text-poradi);
+    fill: currentColor;
+  }
+
+  .sezona .heslo {
+    max-width: 24ch;
+  }
+
+  .sezona a {
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.12em;
+  }
+
+  .sezona a:hover {
+    background: var(--color-pivo);
+    text-decoration: none;
+  }
+
+  @media (min-width: 40rem) {
+    .sezona-radek {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+      column-gap: var(--okraj);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .sezona-radek {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 10fr);
+    }
+  }
+
+  /* ---------- O pivovaru ---------- */
+
+  .pribeh {
+    display: grid;
+    gap: 1.25rem var(--okraj);
+    margin-top: clamp(1.75rem, 4vw, 3.5rem);
+  }
+
+  .pribeh .heslo {
+    max-width: 24ch;
+    margin-top: 1rem;
+    color: var(--color-pivo);
+  }
+
+  /* První věta hesla stojí na vlastním řádku. */
+  .pribeh .heslo span:first-child {
+    display: block;
   }
 
   @media (min-width: 64rem) {
     .pribeh {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      row-gap: 2.5rem;
     }
 
-    .pribeh-perex {
-      grid-column: 4 / span 8;
+    .pribeh .perex {
+      grid-column: 1 / span 6;
     }
 
-    .pribeh-rytina {
-      grid-column: 1 / span 3;
-      grid-row: 1 / span 2;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.75rem;
+    .pribeh .odstavec {
+      grid-column: 8 / span 5;
     }
 
-    .pribeh-rytina svg {
-      width: min(100%, 15rem);
-      margin-left: -0.75rem;
-    }
-
-    .pribeh-odstavec {
-      grid-column: 4 / span 5;
-    }
-
-    .pribeh-zaver {
-      grid-column: 9 / -1;
-      padding-left: var(--mezera);
-      border-left: 1px solid var(--color-cern);
+    .pribeh .heslo {
+      grid-column: 1 / span 10;
+      margin-top: 2rem;
     }
   }
 
   /*
-   * Údaje velkými číslicemi. Písmo je všude stejně velké a řídí se nejširším údajem: jeho šířku
-   * ve čtverčících (--sirka) a prostrkání (--prostrkani) dodává stránka z měr písma.
+   * Údaje jako výsledková tabule: na telefonu řádky pod sebou, na počítači jeden řádek.
+   * Písmo je co největší, ale na telefonu se musí vejít nejširší údaj vedle svého popisku
+   * (--nejsirsi), na počítači všechny údaje vedle sebe (--soucet, --pocet). Počítá komponenta Story.
    */
   .cisla {
-    /* nejvýš dva sloupce na telefonu a čtyři na počítači; přesné počty dodává stránka */
-    --sloupcu: var(--sloupcu-uzke);
     container-type: inline-size;
-    display: grid;
-    grid-template-columns: repeat(var(--sloupcu), minmax(0, 1fr));
-    margin-top: clamp(3rem, 6vw, 5.5rem);
-    border-top: 1px solid var(--color-cern);
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+    border-top: var(--linka) solid var(--color-pena);
   }
 
   .cisla > div {
     display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    padding: 1rem 0 1.5rem 0.875rem;
-    border-bottom: 1px solid var(--color-cern);
-    border-left: 1px solid var(--color-cern);
-  }
-
-  .cisla > div:nth-child(odd) {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  /* Lichý poslední údaj zabere celý řádek, aby vedle něj nezůstalo prázdné pole bez linky. */
-  .cisla > div:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.1rem 0.9rem;
+    border-bottom: var(--linka) solid var(--color-pena);
   }
 
   .cisla dt {
-    color: var(--color-sed);
-    padding-right: 0.5rem;
+    max-width: 11ch;
+    padding-bottom: 0.3rem;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
 
   .cisla dd {
-    font-family: var(--font-titulek);
-    font-size: 2.75rem;
-    font-size: min(8rem, calc((100cqi / var(--sloupcu) - 3rem) / var(--sirka)));
-    line-height: 0.95;
-    letter-spacing: calc(var(--prostrkani) * 1em);
-    /* samostatná čísla verzálkovými číslicemi; skákavé „12“ vypadá jako „I2“ */
-    font-variant-numeric: lining-nums;
+    color: var(--color-pivo);
+    font-size: min(clamp(4.75rem, 24vw, 7rem), calc((100cqi - 7.5rem) / var(--nejsirsi, 1)));
+    line-height: 0.8;
     white-space: nowrap;
   }
 
-  @media (min-width: 64rem) {
+  @media (min-width: 56rem) {
     .cisla {
-      --sloupcu: var(--sloupcu-siroke);
+      display: flex;
+      border-bottom: var(--linka) solid var(--color-pena);
     }
 
-    .cisla > div:last-child:nth-child(odd) {
-      grid-column: auto;
-    }
-
-    .cisla > div,
-    .cisla > div:nth-child(odd) {
-      padding: 1.25rem 0 2rem var(--mezera);
-      border-left: 1px solid var(--color-cern);
+    .cisla > div {
+      flex: 1 1 auto;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.5rem;
+      min-width: 0;
+      padding: 1.1rem clamp(1rem, 2vw, 2rem) 1.25rem;
+      border-bottom: 0;
     }
 
     .cisla > div:first-child {
       padding-left: 0;
-      border-left: 0;
+    }
+
+    .cisla > div:last-child {
+      padding-right: 0;
+    }
+
+    .cisla > div + div {
+      border-left: var(--linka) solid var(--color-pena);
+    }
+
+    .cisla dt {
+      max-width: 14ch;
+      padding-bottom: 0;
+      text-align: left;
+    }
+
+    /* Od šířky řádku se odečítají mezery a linky mezi údaji. */
+    .cisla dd {
+      font-size: min(
+        clamp(6rem, 12.4vw, 13.5rem),
+        calc((100cqi - (var(--pocet, 1) - 1) * (2 * clamp(1rem, 2vw, 2rem) + var(--linka))) / var(--soucet, 1) * 0.995)
+      );
     }
   }
 
-  /* ── Pozvánka: plocha v přímé barvě ───────────────────────────── */
+  /* ---------- Pozvánka ---------- */
 
   .pozvanka {
-    padding-block: clamp(3.5rem, 8vw, 7rem);
+    overflow: clip;
     background: var(--color-rumelka);
-    color: var(--color-papir);
+    color: var(--color-pena);
   }
 
   .pozvanka :focus-visible {
-    outline-color: var(--color-papir);
+    outline-color: var(--color-tus);
+    box-shadow: 0 0 0 9px var(--color-pena);
   }
 
-  .pozvanka ::selection {
-    background: var(--color-papir);
-    color: var(--color-rumelka);
-  }
-
-  .pozvanka-obal {
-    container-type: inline-size;
-  }
-
-  /*
-   * Na telefonu se nadpis láme po slovech a je tak velký, aby se jeho nejširší slovo (--slovo)
-   * právě vešlo na šířku. Míry dodává stránka (src/lib/fit.ts).
-   */
-  .pozvanka-nadpis {
-    margin-left: calc(var(--odsazeni) * -1em);
-    font-size: min(21vw, 6.5rem);
-    font-size: min(6.5rem, calc(100cqi / var(--slovo)));
-    line-height: 0.9;
-    letter-spacing: calc(var(--prostrkani) * 1em);
-  }
-
-  /* Od tabletu je nadpis na jednom řádku přes celou šířku (--sirka) jako plakátový titulek. */
-  @media (min-width: 48rem) {
-    .pozvanka-nadpis {
-      font-size: min(13rem, calc(100cqi / var(--sirka)));
-      white-space: nowrap;
-    }
-  }
-
-  /* Mezera za ď a ť, viz src/lib/caron.ts (hodnotu hlídá test). */
-  .hacek {
-    letter-spacing: -0.1em;
-  }
-
-  /* ── Návštěva a jízdní řád ────────────────────────────────────── */
-
-  .navsteva {
+  .pozvanka-arch {
+    position: relative;
     display: grid;
-    gap: 2.75rem var(--mezera);
-    margin-top: clamp(2rem, 4.4vw, 4rem);
+    justify-items: start;
+    gap: 1.5rem;
+    padding-block: var(--oddil);
   }
 
-  /*
-   * Adresa je sázená titulkovým písmem. Řádek, který by se do sloupce nevešel, písmo zmenší
-   * (šířku nejširšího řádku ve čtverčících a prostrkání dodává stránka), jen ne pod čitelnou mez;
-   * kratší adresa má běžnou velikost mezititulku.
-   */
-  .navsteva-adresa {
-    container-type: inline-size;
+  .pozvanka .titul-obal,
+  .pozvanka .perex,
+  .pozvanka .tlacitko {
+    position: relative;
+    z-index: 1;
   }
 
-  .adresa {
-    margin-top: 0.75rem;
-    font-family: var(--font-titulek);
-    font-size: var(--text-mezititulek);
-    font-size: clamp(1.25rem, calc(100cqi / var(--sirka)), var(--text-mezititulek));
-    line-height: var(--text-mezititulek--line-height);
-    letter-spacing: calc(var(--prostrkani) * 1em);
-    font-variant-numeric: lining-nums;
+  .pozvanka .perex {
+    max-width: 26ch;
   }
 
-  .adresa > span {
+  .pozvanka .tlacitko {
+    --stin: var(--color-pivo);
+    border-color: var(--color-tus);
+    color: var(--color-pena);
+  }
+
+  .pozvanka-moucha {
+    position: absolute;
+    right: calc(var(--okraj) * -0.5);
+    bottom: -9%;
+    width: clamp(10rem, 30vw, 27rem);
+    rotate: -28deg;
+  }
+
+  /* ---------- Návštěva ---------- */
+
+  .navsteva-hlava {
+    display: grid;
+    gap: 2rem var(--okraj);
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .adresa address {
+    margin-top: 0.6rem;
+    font-size: var(--text-nadpis);
+    line-height: 0.95;
+  }
+
+  .adresa address span {
     display: block;
   }
 
   @media (min-width: 64rem) {
-    .navsteva {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      grid-template-rows: auto 1fr;
+    .navsteva-hlava {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      align-items: end;
     }
 
-    .navsteva-adresa {
-      grid-column: 1 / span 3;
-    }
-
-    .navsteva-rezervace {
-      grid-column: 1 / span 3;
-      grid-row: 2;
-    }
-
-    .navsteva-hodiny {
-      grid-column: 4 / -1;
-      grid-row: 1 / span 2;
+    .adresa {
+      padding-bottom: 0.9rem;
     }
   }
 
-  .jizdni-rad {
-    --sloupec-dny: 4.75rem;
-    --sloupec-cas: 13.25rem;
-    margin-top: 0.75rem;
-    border-top: 4px solid var(--color-cern);
-    font-family: var(--font-udaje);
+  /* Otevírací doba jako výčepní tabule. */
+  .tabule {
+    padding: clamp(1.1rem, 3vw, 2.25rem) clamp(0.9rem, 3.4vw, 3rem) clamp(0.6rem, 2vw, 1.5rem);
+    background: var(--color-tus);
+    color: var(--color-pena);
   }
 
-  .jr-hlava {
-    display: grid;
-    grid-template-columns: var(--sloupec-dny) minmax(0, 1fr);
-    padding-block: 0.5rem;
-    font-size: var(--text-popisek);
-    letter-spacing: var(--text-popisek--letter-spacing);
-    text-transform: uppercase;
-    color: var(--color-sed);
+  .tabule ::selection {
+    background: var(--color-pivo);
+    color: var(--color-tus);
   }
 
-  /* Na telefonu jsou hodiny nad pruhem, sloupec pro ně v záhlaví není. */
-  .jr-hlava > :nth-child(2) {
-    display: none;
-  }
-
-  .jr-osa {
-    position: relative;
-    display: block;
-    height: 1.4em;
-  }
-
-  .jr-osa > span {
-    position: absolute;
-    translate: -50% 0;
-    letter-spacing: 0;
-  }
-
-  .jr-osa > span:first-child {
-    translate: 0 0;
-  }
-
-  .jr-osa > span:last-child {
-    translate: -100% 0;
-  }
-
-  .jr-radek {
-    display: grid;
-    grid-template-columns: var(--sloupec-dny) minmax(0, 1fr);
+  .tabule-hlava {
+    display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    /* dole zbývá místo na popisek rysky „teď“ */
-    padding-block: 1rem 1.625rem;
-    border-top: 1px solid var(--color-cern);
+    justify-content: space-between;
+    gap: 0.6rem 1.5rem;
+    padding-bottom: clamp(0.9rem, 2vw, 1.5rem);
   }
 
-  .jr-radek dt {
-    font-size: var(--text-udaj);
-    font-weight: 500;
-    white-space: nowrap;
+  .tabule-nadpis {
+    font-size: var(--text-nadpis);
   }
 
-  .jr-dnes {
-    display: block;
+  /* Místo pro stav otevření (na telefonu až dva řádky), který doplní prohlížeč. */
+  .tabule-stav {
+    min-height: 2.5em;
     font-size: var(--text-popisek);
-    font-weight: 400;
-    letter-spacing: var(--text-popisek--letter-spacing);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
-    color: var(--color-rumelka);
   }
 
-  .jr-radek dd {
-    display: grid;
-    gap: 0.75rem;
+  .tabule .stav[data-open="true"] .stav-znak {
+    border-color: var(--color-pivo);
+    background: var(--color-pivo);
+    animation-name: stav-tep-zluty;
   }
 
-  .jr-cas {
-    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
+  /* Všechny řádky mají stejně velké písmo; nejširší z nich (--sirka počítá Visit) se musí vejít. */
+  .tabule-radky {
+    container-type: inline-size;
+  }
+
+  .tabule-radek {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.3em;
+    padding-block: 0.17em 0.1em;
+    border-top: var(--linka) solid var(--color-pena);
+    font-size: min(clamp(2.375rem, 12.6vw, 10.5rem), calc(100cqi / var(--sirka, 1)));
     white-space: nowrap;
-    justify-self: end;
   }
 
-  /* Časová osa: svislé rysky po dílcích a na nich pruh otevření. */
-  .jr-graf {
+  .tabule-radek dt {
     position: relative;
-    display: block;
-    height: 1rem;
-    background:
-      linear-gradient(var(--color-linka), var(--color-linka)) right / 1px 100% no-repeat,
-      repeating-linear-gradient(90deg, var(--color-linka) 0 1px, transparent 1px calc(100% / var(--dilku)));
+    color: var(--color-pivo);
   }
 
-  .jr-pruh {
+  /* Moucha sedí na dnešním řádku. */
+  .tabule-moucha {
     position: absolute;
-    inset-block: 0.1875rem;
-    background: var(--color-cern);
-  }
-
-  .jr-radek[data-dnes] .jr-pruh {
-    background: var(--color-rumelka);
-  }
-
-  .jr-ted {
-    position: absolute;
-    inset-block: -0.25rem;
-    width: 2px;
-    margin-left: -1px;
-    background: var(--color-cern);
-    outline: 2px solid var(--color-papir);
-  }
-
-  /* Popisek rysky visí pod osou; u krajů osy se zarovná dovnitř. */
-  .jr-ted > span {
-    position: absolute;
-    top: calc(100% + 0.25rem);
-    left: 50%;
-    translate: -50% 0;
-    font-size: var(--text-popisek);
-    line-height: 1;
-    letter-spacing: var(--text-popisek--letter-spacing);
-    text-transform: uppercase;
-  }
-
-  .jr-ted[data-kraj="zacatek"] > span {
-    left: -1px;
-    translate: 0 0;
-  }
-
-  .jr-ted[data-kraj="konec"] > span {
-    left: auto;
-    right: -1px;
-    translate: 0 0;
+    top: 50%;
+    left: calc(100% + 0.14em);
+    width: 0.46em;
+    height: 0.46em;
+    translate: 0 -58%;
+    rotate: 78deg;
   }
 
   @media (min-width: 48rem) {
-    .jr-hlava,
-    .jr-radek {
-      display: grid;
-      grid-template-columns: var(--sloupec-dny) var(--sloupec-cas) minmax(0, 1fr);
-      column-gap: var(--mezera);
-      align-items: center;
-    }
-
-    .jr-hlava {
-      padding-block: 0.625rem;
-    }
-
-    .jr-hlava > :nth-child(2) {
-      display: block;
-    }
-
-    .jr-radek {
-      padding-block: 1.5rem;
-    }
-
-    .jr-ted {
-      inset-block: -0.375rem;
-    }
-
-    .jr-radek dd {
-      grid-column: 2 / -1;
-      grid-template-columns: var(--sloupec-cas) minmax(0, 1fr);
-      column-gap: var(--mezera);
-      align-items: center;
-    }
-
-    .jr-cas {
-      justify-self: start;
-    }
-
-    .jr-graf {
-      height: 1.5rem;
-    }
-
-    .jr-pruh {
-      inset-block: 0.3125rem;
+    .tabule-stav {
+      min-height: 1.25em;
+      text-align: right;
     }
   }
 
-  .jizdni-rad dl {
-    border-bottom: 1px solid var(--color-cern);
-  }
-
-  /* Dny, kdy je zavřeno: slovo místo hodin, osa bez pruhu. */
-  .jr-radek-zavreno .jr-cas {
-    color: var(--color-sed);
-  }
-
-  /* ── Kontakt ──────────────────────────────────────────────────── */
-
-  .kontakty {
-    margin-top: clamp(2rem, 4.4vw, 4rem);
-    border-bottom: 1px solid var(--color-cern);
-  }
-
-  .kontakty > li {
+  .rezervace {
     display: grid;
-    column-gap: var(--mezera);
-    padding-block: 0.875rem 0.5rem;
-    border-top: 1px solid var(--color-cern);
+    gap: 1rem var(--okraj);
+    margin-top: clamp(2rem, 4vw, 3.25rem);
+    padding-top: clamp(1.25rem, 2.4vw, 2rem);
+    border-top: var(--linka) solid var(--color-tus);
   }
 
-  .kontakty .popisek {
-    color: var(--color-sed);
-  }
-
-  .kontakt-obal {
-    container-type: inline-size;
-    min-width: 0;
-  }
-
-  .velky-odkaz {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.2em;
-    /* odstup řádku je součástí odkazu, aby byl i na telefonu dost vysoký pro prst */
-    padding-block: 0.5rem 0.75rem;
-    font-family: var(--font-titulek);
-    font-size: 1.5rem;
-    /* --sirka: šířka delšího z odkazů ve čtverčících i se šipkou, dodává stránka z měr písma */
-    font-size: min(6.5rem, calc(92cqi / var(--sirka)));
-    line-height: 1.1;
-    letter-spacing: calc(var(--prostrkani) * 1em);
-    white-space: nowrap;
-    transition: color 0.18s;
-  }
-
-  .velky-odkaz:hover {
-    color: var(--color-rumelka);
-  }
-
-  .velky-odkaz .sipka {
-    width: 0.5em;
-    height: 0.5em;
+  .rezervace .perex {
+    max-width: 40ch;
+    margin-bottom: 0.75rem;
   }
 
   @media (min-width: 64rem) {
-    .kontakty > li {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      align-items: baseline;
-      padding-block: 0.75rem 1rem;
-    }
-
-    .kontakty .popisek {
-      grid-column: 1 / span 3;
-    }
-
-    .kontakt-obal {
-      grid-column: 4 / -1;
+    .rezervace {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     }
   }
 
-  /* ── Tiráž: pata listu tištěná negativně ──────────────────────── */
+  /* ---------- Kontakt ---------- */
+
+  .kontakt {
+    overflow: clip;
+    background: var(--color-pivo);
+  }
+
+  .kontakt-radky {
+    container-type: inline-size;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .kontakt-radky li {
+    padding-block: 0.8rem clamp(0.5rem, 1.2vw, 1rem);
+    border-top: var(--linka) solid var(--color-tus);
+  }
+
+  .kontakt-radky .popisek {
+    display: block;
+  }
+
+  .kontakt-radky a {
+    display: block;
+    width: max-content;
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.02;
+  }
+
+  .kontakt-radky a:hover {
+    color: var(--color-pena);
+    background: var(--color-tus);
+  }
+
+  /* ---------- Patička ---------- */
 
   .paticka {
-    /* značka je na černé vytištěná papírem, vnitřek křídel zůstává černý */
-    --moucha-papir: var(--color-cern);
-    background: var(--color-cern);
-    color: var(--color-papir);
-  }
-
-  .paticka :focus-visible {
-    outline-color: var(--color-papir);
+    padding-block: clamp(2.5rem, 5vw, 4rem) 1.5rem;
   }
 
   .paticka-mrizka {
     display: grid;
-    gap: 2.5rem var(--mezera);
-    padding-block: clamp(2.75rem, 6vw, 4.5rem) clamp(2.5rem, 5vw, 3.5rem);
+    gap: 2.25rem var(--okraj);
   }
 
-  .paticka-odkaz {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    padding-block: 0.625rem;
-    line-height: 1.5;
+  /* V patičce se dlouhý název smí zalomit. */
+  .paticka .znacka {
+    min-height: 0;
+    line-height: 0.95;
+    white-space: normal;
   }
 
-  .paticka-odkaz > :first-child {
-    font-family: var(--font-udaje);
-    font-size: var(--text-popisek);
-    letter-spacing: var(--text-popisek--letter-spacing);
-    color: var(--color-linka);
+  .paticka-popis {
+    max-width: 30ch;
+    margin-top: 0.75rem;
   }
 
-  .paticka-odkaz > :last-child {
-    text-decoration: underline transparent 0.09em;
-    text-underline-offset: 0.22em;
-    transition: text-decoration-color 0.18s;
+  .paticka nav ul {
+    margin-top: 0.4rem;
   }
 
-  .paticka-odkaz:hover > :last-child {
-    text-decoration-color: currentColor;
-  }
-
-  /* Značka 18+ jako na etiketě. */
-  .vek {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    border: 1.5px solid currentColor;
-    border-radius: 50%;
-    font-family: var(--font-udaje);
-    font-size: 0.875rem;
+  .paticka nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    text-underline-offset: 0.25em;
   }
 
-  .paticka-spodek {
+  .paticka nav a:hover {
+    color: var(--color-pivo);
+    text-decoration: underline;
+    text-decoration-thickness: 0.14em;
+  }
+
+  .paticka-vek {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 24rem;
+  }
+
+  .odznak {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 4.5rem;
+    aspect-ratio: 1;
+    border: var(--linka) solid var(--color-pivo);
+    border-radius: 50%;
+    color: var(--color-pivo);
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .paticka-tiraz {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.25rem 2rem;
-    padding-block: 0.75rem;
-    border-top: 1px solid var(--color-sed);
-    color: var(--color-linka);
+    gap: 0.25rem 1.5rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding-top: 0.5rem;
+    border-top: var(--linka) solid var(--color-pena);
+    font-size: 0.875rem;
   }
 
   .paticka-nahoru {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.6rem;
     min-height: 2.75rem;
-    color: var(--color-papir);
-    transition: color 0.18s;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .paticka-nahoru .sipka {
+    width: 1rem;
+    height: 1rem;
   }
 
   .paticka-nahoru:hover {
-    color: var(--color-linka);
+    color: var(--color-pivo);
   }
 
   @media (min-width: 48rem) {
     .paticka-mrizka {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-    }
-
-    .paticka-znacka {
-      grid-column: span 5;
-    }
-
-    .paticka-navigace {
-      grid-column: span 3;
-    }
-
-    .paticka-vek {
-      grid-column: span 4;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
     }
   }
 
-  @media (min-width: 64rem) {
-    .paticka-znacka {
-      grid-column: span 6;
-    }
+  /* ---------- Stránka, která neexistuje ---------- */
 
-    .paticka-vek {
-      grid-column: span 3;
-    }
+  .nenalezeno {
+    overflow: clip;
+    min-height: calc(100svh - var(--hlavicka) - var(--linka));
+    background: var(--color-pivo);
+  }
+
+  .nenalezeno-arch {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    padding-block: var(--oddil);
+  }
+
+  .nenalezeno .titul-obal,
+  .nenalezeno .perex,
+  .nenalezeno .tlacitko {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Moucha odlétá pravým horním rohem. */
+  .nenalezeno-moucha {
+    position: absolute;
+    top: clamp(1rem, 4vw, 3rem);
+    right: calc(var(--okraj) * -0.25);
+    width: clamp(7rem, 22vw, 19rem);
+    rotate: 38deg;
   }
 }
 
-/* ── Tisk ─────────────────────────────────────────────────────────
- * Prohlížeče při tisku vynechávají barvy pozadí. Negativní plochy (pozvánka, tiráž, tlačítka)
- * by tak zůstaly světlým písmem na bílém papíře a z lístku by zmizely barvy piv. Stránka se
- * proto tiskne v barvách, jen podklad listu zůstává bílý a ovládání se netiskne.
- */
-@media print {
-  html {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+/* ---------- Pohyb ---------- */
+
+@keyframes pas-bezi {
+  to {
+    transform: translateX(calc(-100% / var(--kopii, 4)));
+  }
+}
+
+@keyframes menu-dolu {
+  from {
+    clip-path: inset(0 0 100% 0);
   }
 
-  body {
-    background: #fff;
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes nalepka-bum {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes moucha-zije {
+  0%,
+  84%,
+  100% {
+    rotate: 24deg;
+  }
+
+  88% {
+    rotate: 40deg;
+  }
+
+  92% {
+    rotate: 14deg;
+  }
+
+  96% {
+    rotate: 30deg;
+  }
+}
+
+@keyframes stav-tep {
+  from {
+    box-shadow: 0 0 0 0 var(--color-rumelka);
+  }
+
+  70%,
+  to {
+    box-shadow: 0 0 0 0.55em transparent;
+  }
+}
+
+@keyframes stav-tep-zluty {
+  from {
+    box-shadow: 0 0 0 0 var(--color-pivo);
+  }
+
+  70%,
+  to {
+    box-shadow: 0 0 0 0.55em transparent;
+  }
+}
+
+/* Kdo si pohyb nepřeje, má pás zastavený (a bez ovladače) a nic se nehýbe ani jinde. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .pas-prepinac,
+  .pas-ovladac {
+    display: none;
+  }
+}
+
+/* Bez JavaScriptu tlačítko menu nic neotevře. Na telefonu proto zmizí; navigace je i v patičce. */
+@media (scripting: none) {
+  .menu-tlacitko {
+    display: none;
+  }
+}
+
+/* ---------- Tisk ---------- */
+
+/*
+ * Na papír jde stránka jen tuší. Prohlížeče při tisku plochy pozadí vynechávají, světlý text
+ * na tmavé ploše by proto zmizel. Ovládání a ozdoby, které na papíře nedávají smysl, se netisknou.
+ */
+@media print {
+  :root {
+    --okraj: 0rem;
+    --oddil: 1.75rem;
+  }
+
+  html,
+  body,
+  .hlavicka,
+  .plakat,
+  .kontakt,
+  .pozvanka,
+  .na-tmave,
+  .tabule,
+  .pivo,
+  .nalepka,
+  .nenalezeno {
+    background: none;
+    color: var(--color-tus);
+  }
+
+  .pivo[data-plocha="tmava"],
+  .cisla dd,
+  .pribeh .heslo,
+  .tabule-radek dt,
+  .odznak,
+  .sezona-plus {
+    color: var(--color-tus);
+  }
+
+  .cisla,
+  .cisla > div,
+  .tabule-radek,
+  .odznak,
+  .paticka-tiraz {
+    border-color: var(--color-tus);
+  }
+
+  .nalepka {
+    border: var(--linka) solid var(--color-tus);
+    animation: none;
+  }
+
+  .moucha {
+    --telo: var(--color-tus);
+    --kridla: var(--color-pena);
+    --oci: var(--color-tus);
   }
 
   .hlavicka {
     position: static;
-    background: none;
   }
 
-  /* Na papíře se nedá kliknout: navigace a tlačítka, která jen skáčou po stránce, se netisknou. */
   .preskocit,
-  .menu,
-  .menu-tlacitko,
-  .uvod-akce,
+  .hlavicka nav,
+  .pas,
+  .plakat-stav,
+  .plakat-tlacitka,
+  .pristani,
   .pozvanka .tlacitko,
-  .paticka-navigace,
-  .paticka-nahoru {
+  .pozvanka-moucha,
+  .tabule-stav,
+  .tabule-moucha,
+  .paticka nav,
+  .paticka-nahoru,
+  .nenalezeno .tlacitko,
+  .nenalezeno-moucha {
     display: none;
   }
 
+  /* Název na papíře nezabere celou stránku. */
+  .napis {
+    --na-nazev: 7cm;
+  }
+
+  .plakat-arch,
+  .nenalezeno {
+    min-height: 0;
+  }
+
+  .tabule {
+    padding-inline: 0;
+  }
+
   .pivo,
-  .jr-radek,
   .cisla > div,
-  .kontakty > li {
+  .tabule,
+  .rezervace,
+  .kontakt-radky li,
+  .paticka-vek {
     break-inside: avoid;
   }
 
-  h2,
-  h3 {
+  .titul-obal,
+  .tabule-hlava {
     break-after: avoid;
   }
 }
 
-/* ── Vynucené barvy (režim vysokého kontrastu) ────────────────────
- * Systém v tomto režimu barvy pozadí nahrazuje svými. Co nese údaj plochou (pruhy otevírací
- * doby, stupnice hořkosti), se proto kreslí systémovými barvami; vzorek piva si svou barvu nechá.
+/* ---------- Vynucené barvy ---------- */
+
+/*
+ * Režim vysokého kontrastu (Windows): plochy pozadí mizí a text má barvy systému. Co web kreslí
+ * pozadím, stínem nebo výplní obrázku, musí proto dostat systémové barvy výslovně.
  */
 @media (forced-colors: active) {
-  .vzorek {
-    forced-color-adjust: none;
+  .moucha {
+    --telo: CanvasText;
+    --kridla: Canvas;
+    --oci: CanvasText;
   }
 
-  .jr-pruh,
-  .jr-ted,
-  .stupnice::before,
-  .stav [data-open="true"] .stav-znacka {
-    forced-color-adjust: none;
+  .moucha-kridla {
+    stroke: CanvasText;
+    stroke-width: 1.5;
+  }
+
+  /* Moucha na písmenu zůstává vyříznutá z jeho plochy. */
+  .pristani .moucha {
+    --telo: Canvas;
+    --oci: Canvas;
+  }
+
+  .pristani .moucha-kridla {
+    stroke: none;
+  }
+
+  .menu-ikona::before,
+  .menu-ikona::after,
+  .popisek-linka::before {
     background: CanvasText;
+    forced-color-adjust: none;
   }
 
-  .jr-radek[data-dnes] .jr-pruh {
-    background: Highlight;
+  .stav[data-open="true"] .stav-znak,
+  .tabule .stav[data-open="true"] .stav-znak {
+    border-color: CanvasText;
+    background: CanvasText;
+    forced-color-adjust: none;
   }
 
-  .jr-ted {
-    outline-color: Canvas;
+  .pivo-horkost {
+    background:
+      linear-gradient(CanvasText, CanvasText) left center / calc(var(--podil) * 100%) 100% no-repeat,
+      linear-gradient(CanvasText, CanvasText) left center / 100% var(--linka) no-repeat;
+    forced-color-adjust: none;
   }
 
-  /* násobení barev by otisk na tmavém podkladu skrylo */
-  .razitko {
-    mix-blend-mode: normal;
+  .nalepka,
+  .pas-stitek,
+  .tabule {
+    border: var(--linka) solid CanvasText;
+  }
+
+  .pas {
+    border-block: var(--linka) solid CanvasText;
+  }
+
+  /* Podtržení místo stínu a štítku, které v tomto režimu nejsou vidět. */
+  .menu a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 0.14em;
+    text-underline-offset: 0.25em;
   }
 }

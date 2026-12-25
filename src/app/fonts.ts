@@ -1,34 +1,27 @@
 import localFont from "next/font/local";
 
-// Písma jsou uložená v repozitáři (src/app/fonts) i s licencemi OFL, sestavení tak nezávisí na síti.
-// Tento soubor smí importovat jen layout.tsx, aby testy stránky písma nenačítaly.
+// Písma jsou uložená v repozitáři (src/app/fonts, licence OFL vedle nich), sestavení tak
+// nezávisí na síti. Tenhle soubor importuje jen layout, testy stránky písma nenačítají.
 
-/** Titulky, názvy piv a velké číslice: Young Serif, tučná renesanční antikva se skákavými číslicemi. */
-export const titulek = localFont({
-  src: "./fonts/young-serif.woff2",
-  weight: "400",
+/** Titulky: Bricolage Grotesque, zúžený tučný řez pro velké velikosti (šířka 75, tučnost 800, opsz 96). */
+const display = localFont({
+  src: "./fonts/bricolage-grotesque-plakat.woff2",
+  weight: "800",
   style: "normal",
   display: "swap",
-  variable: "--font-young-serif",
-  adjustFontFallback: "Times New Roman",
+  variable: "--font-bricolage",
+  fallback: ["Arial Narrow", "Impact", "sans-serif"],
 });
 
-/** Odstavce: Newsreader, proměnné písmo s osou optické velikosti (16–72) a duktu (400–700). */
-export const text = localFont({
-  src: "./fonts/newsreader.woff2",
+/** Běžný text a popisky: Instrument Sans, tučnost 400–700. */
+const text = localFont({
+  src: "./fonts/instrument-sans.woff2",
   weight: "400 700",
   style: "normal",
   display: "swap",
-  variable: "--font-newsreader",
-  adjustFontFallback: "Times New Roman",
+  variable: "--font-instrument",
+  fallback: ["system-ui", "sans-serif"],
 });
 
-/** Údaje, popisky a navigace: Chivo Mono (400–600). */
-export const udaje = localFont({
-  src: "./fonts/chivo-mono.woff2",
-  weight: "400 600",
-  style: "normal",
-  display: "swap",
-  variable: "--font-chivo-mono",
-  adjustFontFallback: false,
-});
+/** Třídy pro <html>: zpřístupní proměnné --font-bricolage a --font-instrument. */
+export const fontVariables = `${display.variable} ${text.variable}`;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Vypíše míry titulkového písma jako modul TypeScriptu (src/lib/display-metrics.ts).
 
-Velké titulky se sázejí přesně na šířku sloupce (název v úvodu, pozvánka, kontakty, údaje
+Velké titulky se sázejí přesně na šířku sloupce (název v úvodu, kontakty, otevírací doba, údaje
 o pivovaru). Aby to platilo pro jakýkoli text z content/site.json, musí stránka znát šířku
 textu už při sestavení. Tento skript ji přečte ze souboru písma: šířky znaků, okraje, výšku
 a hloubku kresby a vyrovnání párů. Po výměně titulkového písma ho spusťte znovu:
@@ -18,7 +18,7 @@ from collections import defaultdict
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 
-FONT = os.path.join(os.path.dirname(__file__), "..", "src", "app", "fonts", "young-serif.woff2")
+FONT = os.path.join(os.path.dirname(__file__), "..", "src", "app", "fonts", "bricolage-grotesque-plakat.woff2")
 
 # Základní latinka, čeština a interpunkce, která se v titulcích může objevit. Znak mimo tento
 # výběr web počítá jako nejširší znak písma: titulek pak vyjde o něco menší, ale nikdy nepřeteče.
@@ -27,37 +27,10 @@ CHARS = (
     + "\u00a0áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ„“”‚‘’–—…°×·•"
 )
 
-# Verzálkové číslice (font-variant-numeric: lining-nums) jsou v písmu jiné glyfy než výchozí
-# skákavé. V tabulce je zastupují znaky ze soukromé oblasti Unicode: U+E000 = 0 … U+E009 = 9.
-LINING_BASE = 0xE000
-
 
 def literal(text: str) -> str:
-    """Řetězec pro TypeScript; pevnou mezeru a zástupné znaky verzálkových číslic zapíše jako \\uXXXX."""
-    quoted = json.dumps(text, ensure_ascii=False)
-    return "".join(f"\\u{ord(ch):04x}" if ch == "\u00a0" or 0xE000 <= ord(ch) <= 0xF8FF else ch for ch in quoted)
-
-
-def single_substitutions(font: TTFont, feature: str) -> dict:
-    """Náhrady glyfů jedna ku jedné, které zapíná daná vlastnost OpenType."""
-    if "GSUB" not in font:
-        return {}
-    gsub = font["GSUB"].table
-    indexes = sorted(
-        {
-            index
-            for record in gsub.FeatureList.FeatureRecord
-            if record.FeatureTag == feature
-            for index in record.Feature.LookupListIndex
-        }
-    )
-    mapping = {}
-    for index in indexes:
-        for sub in gsub.LookupList.Lookup[index].SubTable:
-            sub = getattr(sub, "ExtSubTable", sub)
-            if type(sub).__name__ == "SingleSubst":
-                mapping.update(sub.mapping)
-    return mapping
+    """Řetězec pro TypeScript; pevnou mezeru zapíše jako \\u00a0, aby byla v souboru vidět."""
+    return json.dumps(text, ensure_ascii=False).replace("\u00a0", "\\u00a0")
 
 
 def kerning_lookups(font: TTFont) -> list:
@@ -109,7 +82,6 @@ def main() -> None:
     cmap = font.getBestCmap()
     glyphs = font.getGlyphSet()
     metrics = font["hmtx"].metrics
-    lining = single_substitutions(font, "lnum")
 
     def per_mille(value: float) -> int:
         return round(value * 1000 / upm)
@@ -122,10 +94,6 @@ def main() -> None:
             print(f"Znak {ch!r} v písmu chybí, do tabulky se nedostane.", file=sys.stderr)
             continue
         names[ch] = name
-    for digit in range(10):
-        name = cmap.get(ord(str(digit)))
-        if name in lining:
-            names[chr(LINING_BASE + digit)] = lining[name]
 
     rows = []
     for ch, name in names.items():
@@ -160,8 +128,9 @@ def main() -> None:
     print(f"export const displayCapHeight = {per_mille(os2.sCapHeight)};")
     print(f"export const displayXHeight = {per_mille(os2.sxHeight)};")
     print()
-    print("/** Verzálkové číslice zastupují v tabulkách znaky od této pozice: základ + číslice. */")
-    print(f"export const displayLiningBase = 0x{LINING_BASE:04x};")
+    print("/** Kolik místa písmo zabírá nad účařím a pod ním; podle toho prohlížeč staví znaky do řádku. */")
+    print(f"export const displayAscent = {per_mille(font['hhea'].ascent)};")
+    print(f"export const displayDescent = {per_mille(-font['hhea'].descent)};")
     print()
     print("/** Znak: [šířka znaku, levý okraj kresby, pravý okraj kresby, výška kresby nad účařím, hloubka pod ním]. */")
     print("export const displayMetrics: Readonly<Record<string, readonly [number, number, number, number, number]>> = {")

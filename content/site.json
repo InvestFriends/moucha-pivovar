@@ -18,7 +18,7 @@
   "hero": {
     "primaryCta": { "label": "Naše piva", "href": "#piva" },
     "secondaryCta": { "label": "Navštivte nás", "href": "#navstivte" },
-    "established": "Založeno",
+    "sticker": "Čepujeme přímo z tanků",
     "onTap": "Na čepu"
   },
   "beers": {
@@ -77,7 +77,6 @@
   "about": {
     "kicker": "Příběh",
     "heading": "O pivovaru",
-    "figure": "Obr.\u00a01 – Moucha domácí",
     "paragraphs": [
       "Pivovar Moucha vznikl v roce 2019 z jednoduché touhy po dobrém pivu. Začínali jsme v garáži, dnes vaříme v moderním minipivovaru přímo v Braníku – čtvrti s dlouhou pivovarskou tradicí.",
       "Braník pivo vaří odjakživa. My na tuto tradici navazujeme a zároveň ji posouváme – hrajeme si s novými chmelovými odrůdami, pšeničnými styly i tmavými ležáky. Vždy ale zůstáváme věrní jednomu: kvalitním surovinám a trpělivosti.",
@@ -104,7 +103,7 @@
     },
     "hours": {
       "heading": "Otevírací doba",
-      "labels": { "days": "Den", "time": "Hodiny", "today": "dnes", "now": "teď", "closed": "zavřeno" },
+      "labels": { "today": "dnes", "closed": "zavřeno" },
       "rules": [
         { "days": [1, 2, 3, 4], "open": "14:00", "close": "22:00" },
         { "days": [5, 6], "open": "12:00", "close": "24:00" },
@@ -138,7 +137,8 @@
   "ui": {
     "skipToContent": "Přeskočit na obsah",
     "mainNav": "Hlavní navigace",
-    "menu": "Menu"
+    "menu": "Menu",
+    "pauseTicker": "Zastavit běžící pás"
   },
   "notFound": {
     "kicker": "Stránka nenalezena",

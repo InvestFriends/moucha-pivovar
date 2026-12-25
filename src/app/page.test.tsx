@@ -43,9 +43,11 @@ describe("úvodní stránka", () => {
       expect(within(card as HTMLElement).getByRole("heading", { name: named(beer.name) })).toBeTruthy();
       const text = plain(card);
       expect(text).toContain(beer.style);
-      expect(text).toContain(spaces(formatAbv(beer.abv)));
-      expect(text).toMatch(new RegExp(`\\b${beer.ibu}\\b`));
       expect(text).toContain(beer.description);
+      // alkohol a hořkost jsou hodnoty v seznamu údajů
+      const figures = [...(card as HTMLElement).querySelectorAll("dd")].map(plain);
+      expect(figures).toContain(spaces(formatAbv(beer.abv)));
+      expect(figures.some((figure) => new RegExp(`^${beer.ibu}\\b`).test(figure))).toBe(true);
     }
   });
 

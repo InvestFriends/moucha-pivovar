@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAbv, formatDays, formatDaysLong, formatTime, formatTimeRange, typo } from "./format";
+import { formatAbv, formatDays, formatDaysLong, formatTime, formatTimeRange, formatTimeRangeLong, typo } from "./format";
 
 const NBSP = "\u00a0";
 
@@ -51,5 +51,6 @@ describe("čísla, dny a časy", () => {
     expect(formatTime("09:30")).toBe("9:30");
     expect(formatTime("14:00")).toBe("14:00");
     expect(formatTimeRange("12:00", "24:00")).toBe("12:00–24:00");
+    expect(formatTimeRangeLong("09:30", "24:00")).toBe("od 9:30 do 24:00");
   });
 });

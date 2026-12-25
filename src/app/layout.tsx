@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { site } from "@/lib/content";
+import { palette } from "@/lib/palette";
 import { isPublic, siteUrl } from "@/lib/site-url";
-import { text, titulek, udaje } from "./fonts";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,9 +19,8 @@ export const metadata: Metadata = {
   ...(isPublic ? { alternates: { canonical: "/" } } : { robots: { index: false, follow: false } }),
 };
 
-// Barva papíru (--color-papir), aby lišta prohlížeče na telefonu splynula se stránkou.
 export const viewport: Viewport = {
-  themeColor: "#f4f1ea",
+  themeColor: palette.pivo,
   colorScheme: "light",
 };
 
@@ -30,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="cs" className={`${titulek.variable} ${text.variable} ${udaje.variable}`}>
+    <html lang="cs" className={fontVariables}>
       <body>{children}</body>
     </html>
   );

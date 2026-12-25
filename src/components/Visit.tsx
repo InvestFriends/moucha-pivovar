@@ -1,61 +1,56 @@
-import type { CSSProperties } from "react";
 import { site } from "@/lib/content";
-import { widestAdvance, type FitOptions } from "@/lib/fit";
-import { typo } from "@/lib/format";
-import { sectionNumber } from "@/lib/numbering";
-import OpeningStatus from "./OpeningStatus";
-import SectionHead from "./SectionHead";
-import Timetable from "./Timetable";
+import { type FitOptions, fitLine } from "@/lib/fit";
+import { formatDays, formatTimeRange, typo } from "@/lib/format";
+import { closedDays } from "@/lib/hours-board";
+import HoursBoard from "./HoursBoard";
+import SectionTitle from "./SectionTitle";
 
-/** Sazba adresy: prostrkání v em a verzálkové číslice. */
-const ADDRESS: FitOptions = { tracking: -0.01, lining: true };
+const DISPLAY: FitOptions = { uppercase: true };
+/** Mezera mezi dny a časem a místo pro mouchu, která si sedá vedle dnešního dne (viz .tabule-moucha). */
+const ROW_GAP = 1;
 
-/** Návštěva taproomu: adresa a rezervace v úzkém sloupci, otevírací doba jako jízdní řád v širokém. */
+/** Kolik čtverčíků potřebuje nejširší řádek tabule: dny, mezera a hodiny (nebo slovo „zavřeno“). */
+function boardWidth(rows: [days: string, hours: string][]): number {
+  const widest = Math.max(
+    ...rows.map(([days, hours]) => fitLine(days, DISPLAY).advance + fitLine(hours, DISPLAY).advance),
+  );
+  return Math.round((widest + ROW_GAP) * 1000) / 1000;
+}
+
+/** Návštěva: adresa, otevírací doba jako výčepní tabule a rezervace. */
 export default function Visit() {
   const { visit, contact } = site;
-  const { address, hours, reservations } = visit;
-  // Nejširší řádek adresy určuje, jak velké písmo se do úzkého sloupce vejde bez zalomení.
-  const addressStyle = {
-    "--sirka": widestAdvance(address.lines, ADDRESS),
-    "--prostrkani": ADDRESS.tracking,
-  } as CSSProperties;
+  const { rules, labels } = visit.hours;
+  const closed = closedDays(rules);
+  const rows: [string, string][] = rules.map((rule) => [formatDays(rule.days), formatTimeRange(rule.open, rule.close)]);
+  if (closed.length > 0) rows.push([formatDays(closed), labels.closed]);
 
   return (
     <section id="navstivte" className="oddil" aria-labelledby="navstivte-nadpis">
-      <div className="list">
-        <SectionHead
-          id="navstivte-nadpis"
-          number={sectionNumber(site.nav, "#navstivte")}
-          kicker={visit.kicker}
-          title={visit.heading}
-        />
-
-        <div className="navsteva">
-          <div className="navsteva-adresa">
-            <h3 className="popisek">{address.heading}</h3>
-            <address className="adresa" style={addressStyle}>
-              {address.lines.map((line) => (
+      <div className="sazba">
+        <div className="navsteva-hlava">
+          <SectionTitle id="navstivte-nadpis" kicker={visit.kicker}>
+            {visit.heading}
+          </SectionTitle>
+          <div className="adresa">
+            <h3 className="popisek">{visit.address.heading}</h3>
+            <address>
+              {visit.address.lines.map((line) => (
                 <span key={line}>{line}</span>
               ))}
             </address>
           </div>
+        </div>
 
-          <div className="navsteva-hodiny">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <h3 className="popisek">{hours.heading}</h3>
-              <OpeningStatus rules={hours.rules} />
-            </div>
-            <Timetable rules={hours.rules} labels={hours.labels} />
-          </div>
+        <HoursBoard heading={visit.hours.heading} rules={rules} labels={labels} width={boardWidth(rows)} />
 
-          <div className="navsteva-rezervace">
-            <h3 className="popisek">{reservations.heading}</h3>
-            <p className="sazba mt-3">{typo(reservations.text)}</p>
-            <p className="mt-4">
-              <a href={`mailto:${contact.email}`} className="odkaz font-udaje text-udaj">
-                {contact.email}
-              </a>
-            </p>
+        <div className="rezervace">
+          <h3 className="nadpis">{typo(visit.reservations.heading)}</h3>
+          <div>
+            <p className="perex">{typo(visit.reservations.text)}</p>
+            <a href={`mailto:${contact.email}`} className="odkaz">
+              {contact.email}
+            </a>
           </div>
         </div>
       </div>

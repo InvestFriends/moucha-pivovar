@@ -70,4 +70,10 @@ describe("obsah webu", () => {
     broken.ui.menu = " ";
     expect(() => parseSite(broken)).toThrow(/ui\.menu/);
   });
+
+  it("odmítne heslo, které se do nálepky nevejde", () => {
+    const broken = copy();
+    broken.hero.sticker = "Čepujeme přímo z tanků, každý den od oběda";
+    expect(() => parseSite(broken)).toThrow(/nejvýš 32 znaků/);
+  });
 });

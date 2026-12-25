@@ -1,10 +1,15 @@
-// Barvy palety pro výpočty v kódu (barva lišty prohlížeče, čitelné písmo na barvě piva).
-// Zdrojem pravdy je @theme v src/app/globals.css; test v palette.test.ts hlídá, že se hodnoty shodují.
+// Tiskové barvy plakátu. Stejné hodnoty mají proměnné --color-* v src/app/globals.css;
+// shodu hlídá test, aby se obě místa nerozešla.
+
 export const palette = {
-  papir: "#f4f1ea",
-  cern: "#14120f",
-  sed: "#5c584f",
-  rumelka: "#c9311a",
+  /** sytá ležáková žlutá, hlavní plocha */
+  pivo: "#ffc61a",
+  /** teplá tisková čerň */
+  tus: "#15120e",
+  /** papír a pěna */
+  pena: "#fffaeb",
+  /** rumělka: nálepka, muší oči, pozvánka */
+  rumelka: "#d42a12",
 } as const;
 
 export type PaletteColor = keyof typeof palette;

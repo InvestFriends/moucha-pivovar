@@ -38,7 +38,14 @@ const siteSchema = z.object({
   founded: z.int().min(1000).max(2100),
   seo: z.object({ title: text, description: text, shareDescription: text }),
   nav: z.array(link).min(1),
-  hero: z.object({ primaryCta: link, secondaryCta: link, established: text, onTap: text }),
+  hero: z.object({
+    primaryCta: link,
+    secondaryCta: link,
+    // heslo na kulaté nálepce v úvodu; delší by se do ní nevešlo
+    sticker: text.max(32, "Heslo na nálepce smí mít nejvýš 32 znaků"),
+    // nadpis běžícího pásu s pivy
+    onTap: text,
+  }),
   beers: z.object({
     kicker: text,
     heading: text,
@@ -53,7 +60,6 @@ const siteSchema = z.object({
   about: z.object({
     kicker: text,
     heading: text,
-    figure: text,
     paragraphs: z.array(text).min(1),
     // údaje velkými číslicemi stojí v jedné řadě, víc než čtyři se jich vedle sebe nevejde
     facts: z.array(z.object({ value: text, label: text })).min(1).max(4, "Údaje o pivovaru mohou být nejvýš čtyři"),
@@ -65,7 +71,8 @@ const siteSchema = z.object({
     address: z.object({ heading: text, lines: z.array(text).min(1) }),
     hours: z.object({
       heading: text,
-      labels: z.object({ days: text, time: text, today: text, now: text, closed: text }),
+      // today: značka dnešního řádku pro čtečky; closed: text u dnů, kdy je zavřeno
+      labels: z.object({ today: text, closed: text }),
       rules: z
         .array(hoursRuleSchema)
         .min(1)
@@ -85,7 +92,7 @@ const siteSchema = z.object({
   }),
   footer: z.object({ blurb: text, navHeading: text, rights: text, legal: text, ageMark: text, toTop: text }),
   // drobné popisky ovládání
-  ui: z.object({ skipToContent: text, mainNav: text, menu: text }),
+  ui: z.object({ skipToContent: text, mainNav: text, menu: text, pauseTicker: text }),
   // stránka pro adresu, která na webu není
   notFound: z.object({ kicker: text, heading: text, text, back: text }),
 });

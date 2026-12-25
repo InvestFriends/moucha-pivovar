@@ -1,55 +1,37 @@
 import type { CSSProperties } from "react";
 import { site } from "@/lib/content";
 import { fitLine } from "@/lib/fit";
-import { sectionNumber } from "@/lib/numbering";
-import Arrow from "./Arrow";
-import SectionHead from "./SectionHead";
+import SectionTitle from "./SectionTitle";
 
-/** Prostrkání velkých odkazů v em. */
-const TRACKING = -0.025;
-/** Šipka u odkazu ven: mezera 0,2 em a šipka 0,5 em (viz .velky-odkaz v globals.css). */
-const ARROW = 0.7;
+/** Proměnné pro řádek roztažený přesně na šířku sloupce (.rozpal v globals.css). */
+function fitStyle(text: string): CSSProperties {
+  const { width, inset } = fitLine(text);
+  return { "--sirka": width, "--odsazeni": inset } as CSSProperties;
+}
 
-/** Kontakt: e-mail a Instagram vysázené tak velké, jak dovolí šířka listu. */
+/** Kontakt: e-mail a Instagram přes celou šířku žluté plochy. */
 export default function Contact() {
   const { contact } = site;
   const handle = `@${contact.instagram.handle}`;
-  // Oba odkazy mají stejně velké písmo; velikost určuje ten širší.
-  const linksStyle = {
-    "--sirka": Math.max(
-      fitLine(contact.email, { tracking: TRACKING }).width,
-      fitLine(handle, { tracking: TRACKING }).width + ARROW,
-    ),
-    "--prostrkani": TRACKING,
-  } as CSSProperties;
 
   return (
-    <section id="kontakt" className="oddil" aria-labelledby="kontakt-nadpis">
-      <div className="list">
-        <SectionHead
-          id="kontakt-nadpis"
-          number={sectionNumber(site.nav, "#kontakt")}
-          kicker={contact.kicker}
-          title={contact.heading}
-        />
-
-        <ul className="kontakty" style={linksStyle}>
+    <section id="kontakt" className="oddil kontakt" aria-labelledby="kontakt-nadpis">
+      <div className="sazba">
+        <SectionTitle id="kontakt-nadpis" kicker={contact.kicker}>
+          {contact.heading}
+        </SectionTitle>
+        <ul className="kontakt-radky" role="list">
           <li>
             <span className="popisek">{contact.emailLabel}</span>
-            <p className="kontakt-obal">
-              <a href={`mailto:${contact.email}`} className="velky-odkaz">
-                {contact.email}
-              </a>
-            </p>
+            <a href={`mailto:${contact.email}`} className="rozpal" style={fitStyle(contact.email)}>
+              {contact.email}
+            </a>
           </li>
           <li>
             <span className="popisek">{contact.instagram.label}</span>
-            <p className="kontakt-obal">
-              <a href={contact.instagram.url} className="velky-odkaz">
-                {handle}
-                <Arrow direction="up-right" />
-              </a>
-            </p>
+            <a href={contact.instagram.url} className="rozpal" style={fitStyle(handle)}>
+              {handle}
+            </a>
           </li>
         </ul>
       </div>
