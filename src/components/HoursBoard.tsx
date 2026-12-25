@@ -58,7 +58,7 @@ export default function HoursBoard({ heading, rules, labels, width }: Props) {
           </div>
         ))}
         {closed.length > 0 && (
-          <div className="tabule-radek tabule-radek-zavreno" data-today={today === "closed" || undefined}>
+          <div className="tabule-radek" data-today={today === "closed" || undefined}>
             {days(closed, today === "closed")}
             <dd>{labels.closed}</dd>
           </div>

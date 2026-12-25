@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { readableOn } from "@/lib/color";
+import { legiblePair } from "@/lib/color";
 import { type Beer, beerId, site } from "@/lib/content";
 import { type FitOptions, fitLine, widestWord } from "@/lib/fit";
 import { formatAbv, typo } from "@/lib/format";
@@ -30,14 +30,15 @@ function BeerRow({ beer, index, scale }: { beer: Beer; index: number; scale: num
   const { labels } = site.beers;
   const name = typo(beer.name);
   // Plocha má barvu piva z obsahu; text na ní je tuš, nebo pěna, podle toho, co je čitelnější.
-  const dark = readableOn(beer.color, [palette.tus, palette.pena]) === palette.pena;
+  // Barvu, na které by nebylo dobře čitelné ani jedno, legiblePair o kousek posune.
+  const { background, ink } = legiblePair(beer.color, [palette.tus, palette.pena]);
 
   return (
     <li
       id={beerId(beer.slug)}
       className="pivo"
-      data-plocha={dark ? "tmava" : "svetla"}
-      style={{ "--barva": beer.color } as CSSProperties}
+      data-plocha={ink === palette.pena ? "tmava" : "svetla"}
+      style={{ "--barva": background } as CSSProperties}
     >
       <div className="sazba pivo-mrizka">
         <p className="pivo-cislo" aria-hidden="true">

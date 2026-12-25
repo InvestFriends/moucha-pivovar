@@ -30,8 +30,8 @@ function Group({ label, items, hidden }: { label: string; items: Item[]; hidden:
         {label}
       </span>
       <ul aria-label={label}>
-        {items.map((item) => (
-          <li key={item.name}>
+        {items.map((item, index) => (
+          <li key={index}>
             <Star />
             <strong>{item.name}</strong> <span>{item.style}</span>
           </li>

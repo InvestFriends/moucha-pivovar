@@ -35,8 +35,8 @@ export default function Visit() {
           <div className="adresa">
             <h3 className="popisek">{visit.address.heading}</h3>
             <address>
-              {visit.address.lines.map((line) => (
-                <span key={line}>{line}</span>
+              {visit.address.lines.map((line, index) => (
+                <span key={index}>{line}</span>
               ))}
             </address>
           </div>

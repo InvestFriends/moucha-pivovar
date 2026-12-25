@@ -802,16 +802,22 @@
     /*
      * Nálepka je přilepená přes pravý dolní roh názvu. Kde název nezabere celou šířku (--volno),
      * vyroste do volného místa vedle něj, postaví se doprostřed a povyleze nad linku,
-     * aby byla na první obrazovce vidět celá.
+     * aby byla na první obrazovce vidět celá. Nikdy ale nevyleze výš, než kam sahá název
+     * (--vyska), a na nízkém okně kvůli tomu neroste: jinak by zakryla záhlaví plakátu.
      */
     .nalepka {
       --volno: calc(100cqi - var(--nazev));
+      --vyska: calc(var(--nazev) * var(--pomer));
       position: absolute;
-      top: calc(-4.6em - min(var(--volno) * 0.3, 2.4em));
+      top: max(calc(var(--vyska) * -1), calc(-4.6em - min(var(--volno) * 0.3, 2.4em)));
       right: max(1.5cqi, calc((var(--volno) - 6.6em) / 2));
       float: none;
       margin: 0;
-      font-size: clamp(clamp(1.125rem, 0.75rem + 1.5vw, 2.125rem), calc(var(--volno) * 0.62 / 6.6), 3.3rem);
+      font-size: clamp(
+        clamp(1.125rem, 0.75rem + 1.5vw, 2.125rem),
+        min(calc(var(--volno) * 0.62 / 6.6), calc(var(--vyska) * 0.139)),
+        3.3rem
+      );
     }
   }
 
@@ -1516,6 +1522,12 @@
     background: var(--color-tus);
   }
 
+  /* Kroužek fokusu těsně kolem řádku a bez světlého lemu, jinak by zakryl popisek nad ním. */
+  .kontakt-radky a:focus-visible {
+    outline-offset: 0;
+    box-shadow: none;
+  }
+
   /* ---------- Patička ---------- */
 
   .paticka {
@@ -1637,13 +1649,17 @@
     z-index: 1;
   }
 
-  /* Moucha odlétá pravým horním rohem. */
+  /* Moucha odlétá pravým horním rohem; rubrika se na úzkém telefonu zalomí dřív, než by na ni narazila. */
   .nenalezeno-moucha {
     position: absolute;
     top: clamp(1rem, 4vw, 3rem);
     right: calc(var(--okraj) * -0.25);
-    width: clamp(7rem, 22vw, 19rem);
+    width: clamp(4.75rem, 20vw, 19rem);
     rotate: 38deg;
+  }
+
+  .nenalezeno .popisek-linka {
+    max-width: calc(100% - clamp(4.75rem, 20vw, 19rem));
   }
 }
 
@@ -1748,9 +1764,38 @@
  * na tmavé ploše by proto zmizel. Ovládání a ozdoby, které na papíře nedávají smysl, se netisknou.
  */
 @media print {
+  /* Titulky jsou na papíře menší, ať stránka vyjde na pár listů a nespotřebuje tolik tuše. */
   :root {
-    --okraj: 0rem;
+    --okraj: 1.5rem;
     --oddil: 1.75rem;
+    --text-perex: 1.125rem;
+    --text-heslo: 1.75rem;
+    --text-nadpis: 1.375rem;
+    --text-nazev: 2rem;
+    --text-cislice: 2.25rem;
+    --text-poradi: 3rem;
+    --text-titul: 3.25rem;
+  }
+
+  .titul {
+    font-size: min(var(--text-titul), calc(100cqi / var(--slovo, 1)));
+  }
+
+  .cisla dd {
+    font-size: min(2.5rem, calc(100cqi / var(--soucet, 1)));
+  }
+
+  .tabule-radek {
+    font-size: min(2.5rem, calc(100cqi / var(--sirka, 1)));
+  }
+
+  .rozpal {
+    font-size: min(2.5rem, calc(100cqi / var(--sirka) * 0.999));
+  }
+
+  /* Okraj stránky dělá tiskárna; --okraj tu zůstává jen jako mezera mezi sloupci. */
+  .sazba {
+    padding-inline: 0;
   }
 
   html,
@@ -1790,10 +1835,16 @@
     animation: none;
   }
 
+  /* Moucha jen tuší: křídla obrysem, krémová plocha by se na bílém papíře tiskla jako šmouha. */
   .moucha {
     --telo: var(--color-tus);
-    --kridla: var(--color-pena);
+    --kridla: transparent;
     --oci: var(--color-tus);
+  }
+
+  .moucha-kridla {
+    stroke: var(--color-tus);
+    stroke-width: 1.5;
   }
 
   .hlavicka {
@@ -1817,12 +1868,13 @@
     display: none;
   }
 
-  /* Název na papíře nezabere celou stránku. */
-  .napis {
-    --na-nazev: 7cm;
+  /* Název na papíře nezabere půl stránky; šířku z téhle výšky počítá .plakat-arch. */
+  .plakat-arch {
+    --na-nazev: 4.5cm;
   }
 
   .plakat-arch,
+  .plakat-pata,
   .nenalezeno {
     min-height: 0;
   }
@@ -1872,6 +1924,54 @@
 
   .pristani .moucha-kridla {
     stroke: none;
+  }
+
+  /*
+   * Velké nápisy mají řádky těsně u sebe a písmo je vyšší než řádek. Prohlížeč v tomto režimu
+   * podkládá každý řádek textu plochou v barvě pozadí, a ta by zakryla sousední řádek, popisek
+   * nebo linku. Nápisy si proto berou systémové barvy samy a podklad se pod ně nekreslí.
+   */
+  .napis,
+  .titul,
+  .nadpis,
+  .pivo-nazev,
+  .pivo-cislo,
+  .pivo-udaje dd,
+  .cisla dd,
+  .adresa address,
+  .tabule-nadpis,
+  .tabule-radek,
+  .tabule-radek dt {
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .tabule-radek {
+    border-color: CanvasText;
+  }
+
+  .kontakt-radky a,
+  .kontakt-radky a:hover {
+    background: none;
+    color: LinkText;
+    forced-color-adjust: none;
+  }
+
+  .kontakt-radky a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.1em;
+  }
+
+  .kontakt-radky a:focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+
+  /* Ozdoby v rumělce by na cizím pozadí nemusely být vidět. */
+  .pas-hvezda,
+  .sezona-plus {
+    color: CanvasText;
   }
 
   .menu-ikona::before,

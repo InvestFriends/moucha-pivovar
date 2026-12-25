@@ -32,7 +32,7 @@ export default function Story() {
             if (index === lastParagraph && index > 1) {
               const [first, rest] = splitFirstSentence(paragraph);
               return (
-                <p key={paragraph} className="heslo">
+                <p key={index} className="heslo">
                   <span>{typo(first)}</span>
                   {rest && (
                     <>
@@ -44,7 +44,7 @@ export default function Story() {
               );
             }
             return (
-              <p key={paragraph} className={index === 0 ? "perex" : "odstavec"}>
+              <p key={index} className={index === 0 ? "perex" : "odstavec"}>
                 {typo(paragraph)}
               </p>
             );
@@ -52,8 +52,8 @@ export default function Story() {
         </div>
 
         <dl className="cisla" style={factsStyle}>
-          {about.facts.map((fact) => (
-            <div key={fact.label}>
+          {about.facts.map((fact, index) => (
+            <div key={index}>
               <dt className="popisek">{typo(fact.label)}</dt>
               <dd>{fact.value}</dd>
             </div>

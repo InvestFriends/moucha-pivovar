@@ -21,8 +21,8 @@ export default function SiteFooter() {
             {footer.navHeading}
           </h2>
           <ul>
-            {site.nav.map((item) => (
-              <li key={item.href}>
+            {site.nav.map((item, index) => (
+              <li key={index}>
                 <a href={item.href}>{item.label}</a>
               </li>
             ))}

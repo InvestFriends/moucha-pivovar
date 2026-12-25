@@ -36,8 +36,8 @@ export default function Poster() {
         </div>
 
         <h1 id="nazev" className="napis">
-          {lines.map((line) => (
-            <Fragment key={line.text}>
+          {lines.map((line, index) => (
+            <Fragment key={index}>
               <span
                 className="napis-radek"
                 style={{ "--sirka": line.width, "--odsazeni": line.inset, "--nad": line.above } as CSSProperties}

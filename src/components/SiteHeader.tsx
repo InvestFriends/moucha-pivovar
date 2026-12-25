@@ -88,8 +88,8 @@ export default function SiteHeader({ name, items, labels, rules }: Props) {
 
           <div id={MENU_ID} className="menu" data-open={open}>
             <ul>
-              {items.map((item) => (
-                <li key={item.href}>
+              {items.map((item, index) => (
+                <li key={index}>
                   <a
                     href={item.href}
                     aria-current={current === item.href ? "location" : undefined}
@@ -98,7 +98,7 @@ export default function SiteHeader({ name, items, labels, rules }: Props) {
                     <span className="menu-cislo" aria-hidden="true">
                       {sectionNumber(items, item.href)}
                     </span>
-                    <span className="menu-nazev">{item.label}</span>
+                    <span>{item.label}</span>
                   </a>
                 </li>
               ))}
