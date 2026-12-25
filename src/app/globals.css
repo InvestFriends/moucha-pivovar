@@ -1714,10 +1714,13 @@
     background: none;
   }
 
+  /* Na papíře se nedá kliknout: navigace a tlačítka, která jen skáčou po stránce, se netisknou. */
   .preskocit,
   .menu,
   .menu-tlacitko,
   .uvod-akce,
+  .pozvanka .tlacitko,
+  .paticka-navigace,
   .paticka-nahoru {
     display: none;
   }
