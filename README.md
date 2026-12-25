@@ -30,7 +30,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 | --- | --- |
 | `content/site.json` | veškerý obsah webu: texty, piva, otevírací doba, kontakty, popisky |
 | `src/lib/content.ts` | kontrola obsahu (zod); chyba zastaví sestavení i testy a řekne, které pole opravit |
-| `src/app/` | stránka, metadata, `robots.txt`, mapa webu, styly (`globals.css`), písma |
+| `src/app/` | stránka, stránka pro neexistující adresu, metadata, `robots.txt`, mapa webu, styly (`globals.css`), písma |
 | `src/components/` | oddíly stránky: záhlaví, úvod, piva, příběh, pozvánka, návštěva, kontakt, patička |
 | `src/lib/` | výpočty bez vzhledu: otevírací doba, formáty, barvy piv, sazba velkých titulků |
 | `scripts/sirky-pisma.py` | jednorázový nástroj: míry titulkového písma (viz [Velké titulky](#velké-titulky)) |

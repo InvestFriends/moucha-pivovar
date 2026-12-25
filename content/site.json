@@ -139,5 +139,11 @@
     "skipToContent": "Přeskočit na obsah",
     "mainNav": "Hlavní navigace",
     "menu": "Menu"
+  },
+  "notFound": {
+    "kicker": "Stránka nenalezena",
+    "heading": "Tahle stránka uletěla",
+    "text": "Na této adrese nic není. Piva, otevírací dobu i kontakt najdete na úvodní stránce.",
+    "back": "Zpět na úvod"
   }
 }

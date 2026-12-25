@@ -85,6 +85,8 @@ const siteSchema = z.object({
   footer: z.object({ blurb: text, navHeading: text, rights: text, legal: text, ageMark: text, toTop: text }),
   // drobné popisky ovládání
   ui: z.object({ skipToContent: text, mainNav: text, menu: text }),
+  // stránka pro adresu, která na webu není
+  notFound: z.object({ kicker: text, heading: text, text, back: text }),
 });
 
 export type Site = z.infer<typeof siteSchema>;

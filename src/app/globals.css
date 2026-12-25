@@ -320,6 +320,12 @@
     color: var(--color-rumelka);
   }
 
+  /* ── Stránka, která není ──────────────────────────────────────── */
+
+  .nenalezeno {
+    padding-block: var(--oddil);
+  }
+
   /* ── Živé záhlaví ─────────────────────────────────────────────── */
 
   .hlavicka {
