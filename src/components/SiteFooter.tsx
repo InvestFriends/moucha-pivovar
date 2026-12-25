@@ -48,7 +48,7 @@ export default function SiteFooter() {
             © {site.name}. {footer.rights}
           </p>
           <a href="#" className="paticka-nahoru popisek">
-            Nahoru
+            {footer.toTop}
             <Arrow direction="up" />
           </a>
         </div>

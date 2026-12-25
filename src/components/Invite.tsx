@@ -1,21 +1,29 @@
 import type { CSSProperties } from "react";
 import { site } from "@/lib/content";
+import { fitLine, widestWord, type FitOptions } from "@/lib/fit";
 import { typo } from "@/lib/format";
 import Arrow from "./Arrow";
 import Kerned from "./Kerned";
 
+/** Sazba nadpisu: prostrkání v em a stažená mezera za ď a ť (komponenta Kerned). */
+const HEADING: FitOptions = { tracking: -0.03, carons: true };
+
 /** Pozvánka do taproomu: jediná plocha celá v přímé barvě, sázená jako plakát. */
 export default function Invite() {
   const { invite } = site;
+  // Od tabletu je nadpis na jednom řádku přes celou šířku, na telefonu ho drží nejširší slovo.
+  const heading = fitLine(invite.heading, HEADING);
+  const headingStyle = {
+    "--sirka": heading.width,
+    "--slovo": widestWord(invite.heading, HEADING),
+    "--odsazeni": heading.inset,
+    "--prostrkani": HEADING.tracking,
+  } as CSSProperties;
   return (
     <section className="pozvanka" aria-labelledby="pozvanka-nadpis">
       <div className="list grid gap-x-(--mezera) gap-y-8 lg:grid-cols-12 lg:items-end">
         <div className="pozvanka-obal lg:col-span-12">
-          <h2
-            id="pozvanka-nadpis"
-            className="pozvanka-nadpis font-titulek"
-            style={{ "--znaku": invite.heading.length } as CSSProperties}
-          >
+          <h2 id="pozvanka-nadpis" className="pozvanka-nadpis font-titulek" style={headingStyle}>
             <Kerned>{invite.heading}</Kerned>
           </h2>
         </div>

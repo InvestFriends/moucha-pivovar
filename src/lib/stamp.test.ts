@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stampFontSize, stampTime } from "./stamp";
+import { stampFontSize, stampPlace, stampPlaceSize, stampTime } from "./stamp";
 
 describe("text na razítku", () => {
   it("z věty o otevření nechá jen čas", () => {
@@ -17,5 +17,23 @@ describe("text na razítku", () => {
     expect(size).toBeLessThan(24);
     expect(long.length * 0.63 * size).toBeLessThanOrEqual(170);
     expect(stampFontSize("")).toBe(24);
+  });
+
+  it("na oblouk dá tolik konce adresy, kolik se vejde", () => {
+    expect(stampPlace(["Braník", "Praha 4"])).toBe("Braník · Praha 4");
+    expect(stampPlace(["Údolní 212/1", "147 00 Praha 4 – Braník"])).toBe("147 00 Praha 4 – Braník");
+    expect(stampPlace(["Praha 4"])).toBe("Praha 4");
+    expect(stampPlace([])).toBe("");
+    // jediná část delší než oblouk se nekrátí, jen zmenší
+    const long = "Kostelec nad Černými lesy, náměstí";
+    expect(stampPlace(["Ulice 1", long])).toBe(long);
+  });
+
+  it("text delší než oblouk zmenší, kratší nechá", () => {
+    expect(stampPlaceSize("Braník · Praha 4")).toBe(11.5);
+    const size = stampPlaceSize("Kostelec nad Černými lesy 12");
+    expect(size).toBeLessThan(11.5);
+    expect(size * 28).toBeLessThanOrEqual(11.5 * 24);
+    expect(stampPlaceSize("x".repeat(80))).toBe(8);
   });
 });

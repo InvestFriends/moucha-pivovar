@@ -18,9 +18,9 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: jsonLdScript(breweryJsonLd(site, isPublic ? siteUrl : null)) }}
       />
       <a href="#obsah" className="preskocit">
-        Přeskočit na obsah
+        {site.ui.skipToContent}
       </a>
-      <SiteHeader name={site.name} items={site.nav} />
+      <SiteHeader name={site.name} items={site.nav} labels={{ nav: site.ui.mainNav, menu: site.ui.menu }} />
       <main id="obsah" tabIndex={-1}>
         <Masthead />
         <BeerMenu />

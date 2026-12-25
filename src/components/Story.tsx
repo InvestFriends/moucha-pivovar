@@ -1,16 +1,26 @@
 import type { CSSProperties } from "react";
 import { site } from "@/lib/content";
+import { widestLine, type FitOptions } from "@/lib/fit";
 import { typo } from "@/lib/format";
 import { sectionNumber } from "@/lib/numbering";
 import { FlyEngraving } from "./Fly";
 import SectionHead from "./SectionHead";
 
-/** Příběh pivovaru: perex s iniciálou, text ve sloupci a pod ním čtyři údaje velkými číslicemi. */
+/** Sazba velkých údajů: prostrkání v em a verzálkové číslice. */
+const FACTS: FitOptions = { tracking: -0.03, lining: true };
+
+/** Příběh pivovaru: perex s iniciálou, text ve sloupci a pod ním údaje velkými číslicemi. */
 export default function Story() {
   const { about } = site;
   const last = about.paragraphs.length - 1;
-  // Všechny údaje mají stejně velké písmo; velikost určuje ten nejdelší, aby se vešel do sloupce.
-  const longest = Math.max(...about.facts.map((fact) => fact.value.length));
+  // Všechny údaje mají stejně velké písmo; velikost určuje ten nejširší, aby se vešel do sloupce.
+  const factsStyle = {
+    "--sirka": widestLine(
+      about.facts.map((fact) => fact.value),
+      FACTS,
+    ),
+    "--prostrkani": FACTS.tracking,
+  } as CSSProperties;
 
   return (
     <section id="o-nas" className="oddil" aria-labelledby="o-nas-nadpis">
@@ -37,7 +47,7 @@ export default function Story() {
           </figure>
         </div>
 
-        <dl className="cisla" style={{ "--znaku": longest } as CSSProperties}>
+        <dl className="cisla" style={factsStyle}>
           {about.facts.map((fact) => (
             <div key={fact.label}>
               <dt className="popisek">{fact.label}</dt>

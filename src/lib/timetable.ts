@@ -5,6 +5,7 @@ import { toMinutes } from "./opening-hours";
 // Osa začíná prvním otevřením a končí posledním zavřením, zaokrouhleno na celé dílky.
 
 const DAY = 24 * 60;
+const WEEK = [1, 2, 3, 4, 5, 6, 7];
 
 export type TimetableTick = {
   /** Popisek hodiny na ose: 12, 14, … Po půlnoci pokračuje 2, 4. */
@@ -15,6 +16,9 @@ export type TimetableTick = {
 
 export type TimetableRow = {
   rule: HoursRule;
+  /** Otevření a zavření v minutách od půlnoci. Zavření po půlnoci je větší než 1440. */
+  open: number;
+  close: number;
   /** Začátek a konec otevření jako podíl délky osy (0–1). */
   start: number;
   end: number;
@@ -26,6 +30,8 @@ export type Timetable = {
   to: number;
   ticks: TimetableTick[];
   rows: TimetableRow[];
+  /** Dny (1 = pondělí … 7 = neděle), na které žádné pravidlo nepřipadá: zavřeno. */
+  closed: number[];
 };
 
 export function buildTimetable(rules: HoursRule[], stepHours = 2): Timetable {
@@ -50,17 +56,24 @@ export function buildTimetable(rules: HoursRule[], stepHours = 2): Timetable {
     from,
     to,
     ticks,
-    rows: spans.map((s) => ({ rule: s.rule, start: (s.open - from) / length, end: (s.close - from) / length })),
+    rows: spans.map((s) => ({ ...s, start: (s.open - from) / length, end: (s.close - from) / length })),
+    closed: WEEK.filter((day) => !rules.some((rule) => rule.days.includes(day))),
   };
 }
 
 /**
- * Poloha času na ose (0–1), nebo null, když na ni nepadne. Čas krátce po půlnoci patří
- * na konec osy, pokud osa přes půlnoc sahá.
+ * Kam na jízdním řádu patří ryska „teď“: pořadí řádku a poloha na ose (0–1). Krátce po půlnoci
+ * může ještě běžet včerejší otevření; ryska pak patří na konec včerejšího řádku. Když dnešek
+ * žádný řádek nemá nebo čas na osu nepadne, ryska není.
  */
-export function timePosition(table: Timetable, minutes: number): number | null {
-  for (const candidate of [minutes, minutes + DAY]) {
-    if (candidate >= table.from && candidate <= table.to) return (candidate - table.from) / (table.to - table.from);
-  }
-  return null;
+export function timetableNow(table: Timetable, weekday: number, minutes: number): { row: number; position: number } | null {
+  const share = (value: number) => (value - table.from) / (table.to - table.from);
+
+  const yesterday = weekday === 1 ? 7 : weekday - 1;
+  const late = table.rows.findIndex((row) => row.rule.days.includes(yesterday) && minutes + DAY < row.close);
+  if (late !== -1) return { row: late, position: share(minutes + DAY) };
+
+  const row = table.rows.findIndex((candidate) => candidate.rule.days.includes(weekday));
+  if (row === -1 || minutes < table.from || minutes > table.to) return null;
+  return { row, position: share(minutes) };
 }

@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import type { HoursRule } from "@/lib/content";
-import { stampFontSize, stampTime } from "@/lib/stamp";
+import { stampFontSize, stampPlaceSize, stampTime } from "@/lib/stamp";
 import { useOpeningStatus } from "@/lib/use-opening-status";
 import { FlyMark } from "./Fly";
 
@@ -31,7 +31,7 @@ export default function OpeningStamp({ rules, place, className = "" }: { rules: 
           <path strokeWidth="1.5" d="M6.1 80H193.9M6.1 120H193.9" />
         </g>
         <FlyMark className="razitko-moucha" x="87" y="43" width="26" height="26" />
-        <text className="razitko-misto">
+        <text className="razitko-misto" fontSize={stampPlaceSize(place)}>
           <textPath href={`#${id}-dole`} startOffset="50%" textAnchor="middle">
             {place}
           </textPath>

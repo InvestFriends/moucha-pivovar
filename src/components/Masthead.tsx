@@ -1,9 +1,14 @@
 import type { CSSProperties } from "react";
 import { site } from "@/lib/content";
+import { fitLine } from "@/lib/fit";
 import { formatAbv, typo } from "@/lib/format";
+import { stampPlace } from "@/lib/stamp";
 import Arrow from "./Arrow";
 import { FlyEngraving } from "./Fly";
 import OpeningStamp from "./OpeningStamp";
+
+/** Prostrkání názvu v em. */
+const TRACKING = -0.03;
 
 /**
  * Úvod jako titulní strana listu: řádek s údaji, název přes celou šířku (na jednom písmenu sedí
@@ -12,7 +17,19 @@ import OpeningStamp from "./OpeningStamp";
 export default function Masthead() {
   const { hero, beers, visit } = site;
   // První řádek adresy je název podniku, zbytek je místo.
-  const place = visit.address.lines.slice(1).join(" · ");
+  const where = visit.address.lines.slice(1);
+  const place = where.join(" · ");
+  // Název se sází přesně na šířku listu; míry pro styl (.titul, .titul-moucha) se počítají z písma.
+  const title = fitLine(site.shortName, { tracking: TRACKING });
+  const titleStyle = {
+    "--sirka": title.width,
+    "--odsazeni": title.inset,
+    "--prostrkani": TRACKING,
+    "--vrch": title.top,
+    "--spodek": title.bottom,
+    "--posledni-sirka": title.last.width,
+    "--posledni-vrch": title.last.top,
+  } as CSSProperties;
 
   return (
     <section className="uvod" aria-labelledby="titul">
@@ -26,7 +43,7 @@ export default function Masthead() {
         </div>
 
         <div className="titul-obal">
-          <h1 id="titul" className="titul" style={{ "--znaku": site.shortName.length } as CSSProperties}>
+          <h1 id="titul" className="titul" style={titleStyle}>
             {site.shortName}
             <span className="titul-moucha" aria-hidden="true">
               <FlyEngraving />
@@ -50,7 +67,7 @@ export default function Masthead() {
             </a>
           </div>
 
-          <OpeningStamp rules={visit.hours.rules} place={place} className="uvod-razitko" />
+          <OpeningStamp rules={visit.hours.rules} place={stampPlace(where)} className="uvod-razitko" />
 
           <div className="uvod-cep">
             <p className="popisek border-b border-cern pb-2">{hero.onTap}</p>

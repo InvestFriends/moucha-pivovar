@@ -104,7 +104,7 @@
     },
     "hours": {
       "heading": "Otevírací doba",
-      "labels": { "days": "Den", "time": "Hodiny", "today": "dnes", "now": "teď" },
+      "labels": { "days": "Den", "time": "Hodiny", "today": "dnes", "now": "teď", "closed": "zavřeno" },
       "rules": [
         { "days": [1, 2, 3, 4], "open": "14:00", "close": "22:00" },
         { "days": [5, 6], "open": "12:00", "close": "24:00" },
@@ -132,6 +132,12 @@
     "navHeading": "Navigace",
     "rights": "Všechna práva vyhrazena.",
     "legal": "Pijte zodpovědně. Alkohol není pro osoby mladší 18 let.",
-    "ageMark": "18+"
+    "ageMark": "18+",
+    "toTop": "Nahoru"
+  },
+  "ui": {
+    "skipToContent": "Přeskočit na obsah",
+    "mainNav": "Hlavní navigace",
+    "menu": "Menu"
   }
 }

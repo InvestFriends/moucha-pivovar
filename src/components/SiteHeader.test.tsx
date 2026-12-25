@@ -7,6 +7,8 @@ const items = [
   { label: "O nás", href: "#o-nas" },
 ];
 
+const labels = { nav: "Hlavní navigace", menu: "Menu" };
+
 const link = (name: string) => screen.getByRole("link", { name });
 
 afterEach(() => {
@@ -16,14 +18,14 @@ afterEach(() => {
 
 describe("rozbalovací navigace", () => {
   it("tlačítko odkazuje na seznam, který ovládá", () => {
-    render(<SiteHeader name="Pivovar Moucha" items={items} />);
+    render(<SiteHeader name="Pivovar Moucha" items={items} labels={labels} />);
     const toggle = screen.getByRole("button", { name: /menu/i });
     const menu = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
     expect(menu?.contains(link("O nás"))).toBe(true);
   });
 
   it("zavře ji klávesa Escape a fokus se vrátí na tlačítko", () => {
-    render(<SiteHeader name="Pivovar Moucha" items={items} />);
+    render(<SiteHeader name="Pivovar Moucha" items={items} labels={labels} />);
     const toggle = screen.getByRole("button", { name: /menu/i });
     fireEvent.click(toggle);
     link("O nás").focus();
@@ -36,7 +38,7 @@ describe("rozbalovací navigace", () => {
   it("zavře ji klepnutí mimo záhlaví, klepnutí uvnitř ne", () => {
     render(
       <>
-        <SiteHeader name="Pivovar Moucha" items={items} />
+        <SiteHeader name="Pivovar Moucha" items={items} labels={labels} />
         <main data-testid="obsah" />
       </>,
     );
@@ -72,7 +74,7 @@ describe("oddíl, který je právě vidět", () => {
 
     render(
       <>
-        <SiteHeader name="Pivovar Moucha" items={items} />
+        <SiteHeader name="Pivovar Moucha" items={items} labels={labels} />
         <section id="piva" />
         <section id="o-nas" />
       </>,
@@ -100,7 +102,7 @@ describe("oddíl, který je právě vidět", () => {
 
   it("bez podpory v prohlížeči se nic neoznačí a nic nespadne", () => {
     vi.stubGlobal("IntersectionObserver", undefined);
-    render(<SiteHeader name="Pivovar Moucha" items={items} />);
+    render(<SiteHeader name="Pivovar Moucha" items={items} labels={labels} />);
     expect(link("Naše piva").getAttribute("aria-current")).toBeNull();
   });
 });

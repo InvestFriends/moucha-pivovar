@@ -6,6 +6,8 @@ import { useCurrentSection } from "@/lib/use-current-section";
 import { FlyMark } from "./Fly";
 
 type NavItem = { label: string; href: string };
+/** Popisky ovládání: název navigace pro čtečky a text tlačítka, které ji na telefonu rozbaluje. */
+type Labels = { nav: string; menu: string };
 
 const MENU_ID = "hlavni-menu";
 
@@ -14,7 +16,7 @@ const MENU_ID = "hlavni-menu";
  * Na úzké obrazovce se navigace rozbaluje tlačítkem; zavře ji výběr odkazu, klávesa Escape,
  * klepnutí mimo i odchod fokusu.
  */
-export default function SiteHeader({ name, items }: { name: string; items: NavItem[] }) {
+export default function SiteHeader({ name, items, labels }: { name: string; items: NavItem[]; labels: Labels }) {
   const [open, setOpen] = useState(false);
   const current = useCurrentSection(items.map((item) => item.href));
   const header = useRef<HTMLElement>(null);
@@ -61,7 +63,7 @@ export default function SiteHeader({ name, items }: { name: string; items: NavIt
           <span>{name}</span>
         </a>
 
-        <nav aria-label="Hlavní navigace" className="flex items-center">
+        <nav aria-label={labels.nav} className="flex items-center">
           <button
             ref={toggle}
             type="button"
@@ -70,7 +72,7 @@ export default function SiteHeader({ name, items }: { name: string; items: NavIt
             aria-controls={MENU_ID}
             onClick={() => setOpen((value) => !value)}
           >
-            Menu
+            {labels.menu}
             <span className="menu-ikona" aria-hidden="true" />
           </button>
 

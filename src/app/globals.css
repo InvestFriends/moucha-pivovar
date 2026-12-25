@@ -204,9 +204,11 @@
     translate: 0 -300%;
   }
 
+  /* Světlý lem zakryje značku v záhlaví, přes kterou odkaz po zaměření leží. */
   .preskocit:focus {
     translate: 0 0;
     outline-offset: 2px;
+    box-shadow: 0 0 0 0.75rem var(--color-papir);
   }
 
   .sipka {
@@ -515,33 +517,38 @@
   }
 
   /*
-   * Název vyplní šířku listu od okraje k okraji: velikost písma = šířka / (počet znaků × průměrná
-   * šířka znaku). Poměr 0,6226 a posun o levou mezeru písmene M jsou změřené pro slovo „Moucha“
-   * v Young Serif s tímto prostrkáním; počet znaků dodává stránka. Výška řádku 0,82 em sahá přesně
-   * od horní linky verzálek po účaří, takže mezery nad a pod názvem jsou stejné.
+   * Název vyplní šířku listu od okraje k okraji: velikost písma = šířka listu / šířka názvu
+   * ve čtverčících. Šířku (--sirka), levý okraj kresby prvního písmene (--odsazeni) a prostrkání
+   * (--prostrkani) dodává stránka z měr písma (src/lib/fit.ts), takže to platí pro jakýkoli název.
+   * Velmi krátký název se zastaví na 42 % šířky listu, aby nebyl vyšší než obrazovka.
+   * Výška řádku 0,82 em sahá od horní linky verzálek po účaří, takže mezery nad a pod názvem jsou
+   * stejné; háčky nad verzálkami (--vrch) a dotahy pod účaří (--spodek) si místo přidají.
    */
   .titul {
     --odstup: max(0.095em, 0.625rem);
+    --nad: calc(var(--odstup) + max(0em, (var(--vrch) - 0.8) * 1em));
     position: relative;
-    margin-left: -0.0305em;
-    padding-block: var(--odstup) calc(var(--odstup) - 0.07em);
+    margin-left: calc(var(--odsazeni) * -1em);
+    padding-block: var(--nad) calc(var(--odstup) - 0.07em + max(0em, (var(--spodek) - 0.02) * 1em));
     font-family: var(--font-titulek);
     font-size: 23vw;
-    font-size: calc(100cqi / (var(--znaku) * 0.6226));
+    font-size: min(42cqi, calc(100cqi / var(--sirka)));
     line-height: 0.82;
-    letter-spacing: -0.03em;
+    letter-spacing: calc(var(--prostrkani) * 1em);
     white-space: nowrap;
   }
 
   /*
-   * Moucha sedí na posledním písmeni, tam, kde značky nosí ®. Rozměry jsou v em, aby rostla
-   * s názvem; na telefonu má nejmenší velikost, při které je ještě poznat.
+   * Moucha sedí na posledním písmeni, tam, kde značky nosí ®: kousek vpravo od jeho středu
+   * (--posledni-sirka je šířka jeho kresby) a nohama na jeho horním okraji (--posledni-vrch).
+   * U písmene s horním dotahem sedí ve střední výšce písma, aby nevylétla nad název.
+   * Rozměry jsou v em, aby rostla s názvem; na telefonu má nejmenší velikost, při které je poznat.
    */
   .titul-moucha {
     --moucha: max(0.215em, 1.75rem);
     position: absolute;
-    right: calc(0.25em - var(--moucha) / 2);
-    top: calc(var(--odstup) + 0.285em - var(--moucha));
+    right: calc(var(--posledni-sirka) * 0.435em - var(--moucha) / 2);
+    top: calc(var(--nad) + (0.798 - min(var(--posledni-vrch), 0.56)) * 1em - var(--moucha));
     width: var(--moucha);
     aspect-ratio: 1;
     rotate: -24deg;
@@ -764,8 +771,8 @@
     font-weight: 500;
   }
 
+  /* velikost písma na oblouku nastavuje kresba podle délky textu (src/lib/stamp.ts) */
   .razitko-misto {
-    font-size: 11.5px;
     font-weight: 500;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -1135,7 +1142,10 @@
     }
   }
 
-  /* Čtyři údaje velkými číslicemi. Písmo je všude stejně velké a řídí se nejdelším údajem. */
+  /*
+   * Údaje velkými číslicemi. Písmo je všude stejně velké a řídí se nejširším údajem: jeho šířku
+   * ve čtverčících (--sirka) a prostrkání (--prostrkani) dodává stránka z měr písma.
+   */
   .cisla {
     --sloupcu: 2;
     container-type: inline-size;
@@ -1168,9 +1178,9 @@
   .cisla dd {
     font-family: var(--font-titulek);
     font-size: 2.75rem;
-    font-size: min(8rem, calc((100cqi / var(--sloupcu) - 2.25rem) / (var(--znaku) * 0.58)));
+    font-size: min(8rem, calc((100cqi / var(--sloupcu) - 3rem) / var(--sirka)));
     line-height: 0.95;
-    letter-spacing: -0.03em;
+    letter-spacing: calc(var(--prostrkani) * 1em);
     /* samostatná čísla verzálkovými číslicemi; skákavé „12“ vypadá jako „I2“ */
     font-variant-numeric: lining-nums;
     white-space: nowrap;
@@ -1214,22 +1224,27 @@
     container-type: inline-size;
   }
 
+  /*
+   * Na telefonu se nadpis láme po slovech a je tak velký, aby se jeho nejširší slovo (--slovo)
+   * právě vešlo na šířku. Míry dodává stránka (src/lib/fit.ts).
+   */
   .pozvanka-nadpis {
-    margin-left: -0.02em;
+    margin-left: calc(var(--odsazeni) * -1em);
     font-size: min(21vw, 6.5rem);
+    font-size: min(6.5rem, calc(100cqi / var(--slovo)));
     line-height: 0.9;
-    letter-spacing: -0.03em;
+    letter-spacing: calc(var(--prostrkani) * 1em);
   }
 
-  /* Od tabletu je nadpis na jednom řádku přes celou šířku jako plakátový titulek. */
+  /* Od tabletu je nadpis na jednom řádku přes celou šířku (--sirka) jako plakátový titulek. */
   @media (min-width: 48rem) {
     .pozvanka-nadpis {
-      font-size: min(13rem, calc(100cqi / (var(--znaku) * 0.479)));
+      font-size: min(13rem, calc(100cqi / var(--sirka)));
       white-space: nowrap;
     }
   }
 
-  /* Viz Kerned.tsx: mezera za ď a ť. */
+  /* Mezera za ď a ť, viz src/lib/caron.ts (hodnotu hlídá test). */
   .hacek {
     letter-spacing: -0.1em;
   }
@@ -1444,6 +1459,11 @@
     border-bottom: 1px solid var(--color-cern);
   }
 
+  /* Dny, kdy je zavřeno: slovo místo hodin, osa bez pruhu. */
+  .jr-radek-zavreno .jr-cas {
+    color: var(--color-sed);
+  }
+
   /* ── Kontakt ──────────────────────────────────────────────────── */
 
   .kontakty {
@@ -1475,9 +1495,10 @@
     padding-block: 0.5rem 0.75rem;
     font-family: var(--font-titulek);
     font-size: 1.5rem;
-    font-size: min(6.5rem, calc(92cqi / (var(--znaku) * 0.56)));
+    /* --sirka: šířka delšího z odkazů ve čtverčících i se šipkou, dodává stránka z měr písma */
+    font-size: min(6.5rem, calc(92cqi / var(--sirka)));
     line-height: 1.1;
-    letter-spacing: -0.025em;
+    letter-spacing: calc(var(--prostrkani) * 1em);
     white-space: nowrap;
     transition: color 0.18s;
   }
@@ -1616,5 +1637,77 @@
     .paticka-vek {
       grid-column: span 3;
     }
+  }
+}
+
+/* ── Tisk ─────────────────────────────────────────────────────────
+ * Prohlížeče při tisku vynechávají barvy pozadí. Negativní plochy (pozvánka, tiráž, tlačítka)
+ * by tak zůstaly světlým písmem na bílém papíře a z lístku by zmizely barvy piv. Stránka se
+ * proto tiskne v barvách, jen podklad listu zůstává bílý a ovládání se netiskne.
+ */
+@media print {
+  html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .hlavicka {
+    position: static;
+    background: none;
+  }
+
+  .preskocit,
+  .menu,
+  .menu-tlacitko,
+  .uvod-akce,
+  .paticka-nahoru {
+    display: none;
+  }
+
+  .pivo,
+  .jr-radek,
+  .cisla > div,
+  .kontakty > li {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}
+
+/* ── Vynucené barvy (režim vysokého kontrastu) ────────────────────
+ * Systém v tomto režimu barvy pozadí nahrazuje svými. Co nese údaj plochou (pruhy otevírací
+ * doby, stupnice hořkosti), se proto kreslí systémovými barvami; vzorek piva si svou barvu nechá.
+ */
+@media (forced-colors: active) {
+  .vzorek {
+    forced-color-adjust: none;
+  }
+
+  .jr-pruh,
+  .jr-ted,
+  .stupnice::before,
+  .stav [data-open="true"] .stav-znacka {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .jr-radek[data-dnes] .jr-pruh {
+    background: Highlight;
+  }
+
+  .jr-ted {
+    outline-color: Canvas;
+  }
+
+  /* násobení barev by otisk na tmavém podkladu skrylo */
+  .razitko {
+    mix-blend-mode: normal;
   }
 }

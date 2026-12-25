@@ -62,7 +62,7 @@ const siteSchema = z.object({
     address: z.object({ heading: text, lines: z.array(text).min(1) }),
     hours: z.object({
       heading: text,
-      labels: z.object({ days: text, time: text, today: text, now: text }),
+      labels: z.object({ days: text, time: text, today: text, now: text, closed: text }),
       rules: z
         .array(hoursRuleSchema)
         .min(1)
@@ -80,7 +80,9 @@ const siteSchema = z.object({
     email: z.email(),
     instagram: z.object({ label: text, handle: text, url: z.url({ protocol: /^https$/ }) }),
   }),
-  footer: z.object({ blurb: text, navHeading: text, rights: text, legal: text, ageMark: text }),
+  footer: z.object({ blurb: text, navHeading: text, rights: text, legal: text, ageMark: text, toTop: text }),
+  // drobné popisky ovládání
+  ui: z.object({ skipToContent: text, mainNav: text, menu: text }),
 });
 
 export type Site = z.infer<typeof siteSchema>;
