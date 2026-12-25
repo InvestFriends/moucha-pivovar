@@ -56,8 +56,9 @@ Mění se jen `content/site.json`. V kódu zůstávají jen názvy dnů a věty 
   odstavce, poslední se vysází jako heslo titulkovým písmem a jeho první věta dostane vlastní řádek.
 - **Údaje o pivovaru** (`about.facts`): jeden až čtyři.
 - **Otevírací doba** (`visit.hours.rules`): každé pravidlo má dny (`1` = pondělí … `7` = neděle) a časy
-  `HH:MM`. Zavírá-li se o půlnoci, pište `24:00`. Zavírací čas dřívější než otevírací znamená „do rána
-  dalšího dne“ (například `20:00`–`02:00`). Dny, které v žádném pravidle nejsou, jsou zavírací a na tabuli
+  `HH:MM`. Zavírá-li se o půlnoci, pište `24:00`; celý den je `00:00`–`24:00`. Jako otevírací čas web
+  `24:00` odmítne. Zavírací čas dřívější než otevírací znamená „do rána dalšího dne“ (například
+  `20:00`–`02:00`). Dny, které v žádném pravidle nejsou, jsou zavírací a na tabuli
   mají vlastní řádek s textem `visit.hours.labels.closed`. Každý den smí být jen v jednom pravidle.
   Svátky a mimořádná zavření web nezná.
 - **Adresa** (`visit.address.lines`): první řádek je název, další řádky místo. Místo se objeví i v záhlaví
@@ -66,6 +67,8 @@ Mění se jen `content/site.json`. V kódu zůstávají jen názvy dnů a věty 
 - **Jednopísmenné předložky** na konci řádku ohlídá web sám, pevné mezery do textů psát nemusíte.
 
 Stav „otevřeno / zavřeno“ se počítá v prohlížeči podle pražského času, ať je návštěvník kdekoli.
+Navazuje-li otevírací doba bez přestávky na další den (pátek do `24:00`, sobota od `00:00`), řekne stav
+až skutečný konec: „Otevřeno · do soboty do půlnoci“.
 V předem sestavené stránce záměrně není, aby nikdy neukazovala zastaralý údaj. Na tabuli otevírací doby
 si v prohlížeči sedne na dnešní řádek moucha.
 

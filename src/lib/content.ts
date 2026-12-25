@@ -7,9 +7,14 @@ import raw from "../../content/site.json";
 const text = z.string().trim().min(1);
 const anchor = z.string().regex(/^#[a-z0-9-]+$/, "Odkaz musí být kotva na stránce, např. #piva");
 const link = z.object({ label: text, href: anchor });
-const time = z
+// Otevírá se nejpozději ve 23:59. Půlnoc na konci dne (24:00) dává smysl jen jako zavírací čas;
+// jako otevírací by znamenala začátek dalšího dne, ten má vlastní pravidlo.
+const openTime = z
   .string()
-  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/, "Čas musí být ve tvaru HH:MM, např. 14:00 (půlnoc na konci dne je 24:00)");
+  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, "Čas otevření musí být ve tvaru HH:MM od 00:00 do 23:59, např. 14:00");
+const closeTime = z
+  .string()
+  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/, "Čas zavření musí být ve tvaru HH:MM, např. 22:00 (půlnoc na konci dne je 24:00)");
 
 const beerSchema = z.object({
   // adresa piva na stránce, viz beerId()
@@ -26,8 +31,8 @@ const beerSchema = z.object({
 const hoursRuleSchema = z.object({
   // 1 = pondělí … 7 = neděle
   days: z.array(z.int().min(1).max(7)).min(1),
-  open: time,
-  close: time,
+  open: openTime,
+  close: closeTime,
 });
 
 const siteSchema = z.object({

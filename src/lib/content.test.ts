@@ -29,6 +29,17 @@ describe("obsah webu", () => {
     expect(() => parseSite(broken)).toThrow(/HH:MM/);
   });
 
+  it("půlnoc na konci dne přijme jen jako zavírací čas", () => {
+    const midnight = copy();
+    midnight.visit.hours.rules[0].open = "00:00";
+    midnight.visit.hours.rules[0].close = "24:00";
+    expect(() => parseSite(midnight)).not.toThrow();
+
+    const broken = copy();
+    broken.visit.hours.rules[0].open = "24:00";
+    expect(() => parseSite(broken)).toThrow(/od 00:00 do 23:59[\s\S]*rules\[0\]\.open/);
+  });
+
   it("odmítne den, který je v otevírací době dvakrát", () => {
     const broken = copy();
     const taken = broken.visit.hours.rules[0].days[0];
