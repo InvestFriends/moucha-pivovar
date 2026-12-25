@@ -1,0 +1,93 @@
+import { z } from "zod";
+import raw from "../../content/site.json";
+
+// Veškerý obsah webu je v content/site.json. Tady se jen ověří, že je úplný a ve správném
+// tvaru; chyba zastaví sestavení i testy s hláškou, které pole opravit.
+
+const text = z.string().trim().min(1);
+const anchor = z.string().regex(/^#[a-z0-9-]+$/, "Odkaz musí být kotva na stránce, např. #piva");
+const link = z.object({ label: text, href: anchor });
+const time = z
+  .string()
+  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/, "Čas musí být ve tvaru HH:MM, např. 14:00 (půlnoc na konci dne je 24:00)");
+
+const beerSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/, "Jen malá písmena bez diakritiky, číslice a pomlčky"),
+  name: text,
+  style: text,
+  abv: z.number().positive().max(20),
+  ibu: z.int().positive().max(200),
+  description: text,
+  color: z.string().regex(/^#[0-9a-f]{6}$/i, "Barva piva jako #rrggbb"),
+});
+
+const hoursRuleSchema = z.object({
+  // 1 = pondělí … 7 = neděle
+  days: z.array(z.int().min(1).max(7)).min(1),
+  open: time,
+  close: time,
+});
+
+const siteSchema = z.object({
+  name: text,
+  shortName: text,
+  tagline: text,
+  claim: text,
+  founded: z.int().min(1000).max(2100),
+  seo: z.object({ title: text, description: text, shareDescription: text }),
+  nav: z.array(link).min(1),
+  hero: z.object({ primaryCta: link, secondaryCta: link }),
+  beers: z.object({
+    kicker: text,
+    heading: text,
+    intro: text,
+    items: z
+      .array(beerSchema)
+      .min(1)
+      .refine((items) => new Set(items.map((b) => b.slug)).size === items.length, "Každé pivo musí mít jiný slug"),
+    seasonal: z.object({ text, linkLabel: text }),
+  }),
+  about: z.object({
+    kicker: text,
+    heading: text,
+    paragraphs: z.array(text).min(1),
+    facts: z.array(z.object({ value: text, label: text })),
+  }),
+  invite: z.object({ heading: text, text, cta: link }),
+  visit: z.object({
+    kicker: text,
+    heading: text,
+    address: z.object({ heading: text, lines: z.array(text).min(1) }),
+    hours: z.object({
+      heading: text,
+      rules: z
+        .array(hoursRuleSchema)
+        .min(1)
+        .refine((rules) => {
+          const days = rules.flatMap((r) => r.days);
+          return new Set(days).size === days.length;
+        }, "Každý den smí být v otevírací době jen jednou"),
+    }),
+    reservations: z.object({ heading: text, text }),
+  }),
+  contact: z.object({
+    heading: text,
+    email: z.email(),
+    instagram: z.object({ handle: text, url: z.url({ protocol: /^https$/ }) }),
+  }),
+  footer: z.object({ blurb: text, navHeading: text, rights: text, legal: text }),
+});
+
+export type Site = z.infer<typeof siteSchema>;
+export type Beer = Site["beers"]["items"][number];
+export type HoursRule = Site["visit"]["hours"]["rules"][number];
+
+export function parseSite(data: unknown): Site {
+  const result = siteSchema.safeParse(data);
+  if (!result.success) {
+    throw new Error(`Chyba v content/site.json:\n${z.prettifyError(result.error)}`);
+  }
+  return result.data;
+}
+
+export const site: Site = parseSite(raw);

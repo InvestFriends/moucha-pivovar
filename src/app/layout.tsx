@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
+import { site } from "@/lib/content";
+import { isPublic, siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Pivovar Moucha | Brání, Praha",
-  description: "Řemeslný pivovar Moucha z pražského Braníku. Vaříme pivo s láskou k tradici a chuti.",
+  metadataBase: new URL(siteUrl),
+  title: site.seo.title,
+  description: site.seo.description,
   openGraph: {
-    title: "Pivovar Moucha",
-    description: "Řemeslný pivovar z pražského Braníku",
+    title: site.name,
+    description: site.seo.shareDescription,
     type: "website",
+    locale: "cs_CZ",
+    siteName: site.name,
   },
+  ...(isPublic ? { alternates: { canonical: "/" } } : { robots: { index: false, follow: false } }),
 };
 
 export default function RootLayout({

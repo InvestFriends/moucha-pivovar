@@ -1,12 +1,6 @@
 "use client";
 import { useState } from "react";
-
-const links = [
-  { href: "#piva", label: "Naše piva" },
-  { href: "#o-nas", label: "O nás" },
-  { href: "#navstivte", label: "Navštivte nás" },
-  { href: "#kontakt", label: "Kontakt" },
-];
+import { site } from "@/lib/content";
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
@@ -15,12 +9,12 @@ export default function Nav() {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-stone-950/90 backdrop-blur-xs border-b border-stone-800">
       <div className="max-w-6xl mx-auto px-6 flex items-center justify-between h-16">
         <a href="#" className="font-serif text-2xl text-amber-400 tracking-wide">
-          Moucha
+          {site.shortName}
         </a>
 
         {/* Desktop */}
         <ul className="hidden md:flex gap-8">
-          {links.map((l) => (
+          {site.nav.map((l) => (
             <li key={l.href}>
               <a
                 href={l.href}
@@ -37,8 +31,10 @@ export default function Nav() {
           className="md:hidden text-stone-400 hover:text-amber-400"
           onClick={() => setOpen(!open)}
           aria-label="Menu"
+          aria-expanded={open}
+          aria-controls="mobilni-menu"
         >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             {open ? (
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             ) : (
@@ -50,9 +46,9 @@ export default function Nav() {
 
       {/* Mobile menu */}
       {open && (
-        <div className="md:hidden bg-stone-900 border-t border-stone-800">
+        <div id="mobilni-menu" className="md:hidden bg-stone-900 border-t border-stone-800">
           <ul className="px-6 py-4 flex flex-col gap-4">
-            {links.map((l) => (
+            {site.nav.map((l) => (
               <li key={l.href}>
                 <a
                   href={l.href}
