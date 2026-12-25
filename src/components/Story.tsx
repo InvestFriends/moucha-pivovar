@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { site } from "@/lib/content";
 import { typo } from "@/lib/format";
 import { sectionNumber } from "@/lib/numbering";
+import { FlyEngraving } from "./Fly";
 import SectionHead from "./SectionHead";
 
 /** Příběh pivovaru: perex s iniciálou, text ve sloupci a pod ním čtyři údaje velkými číslicemi. */
@@ -25,11 +26,15 @@ export default function Story() {
           {about.paragraphs.map((paragraph, index) => (
             <p
               key={paragraph}
-              className={index === 0 ? "pribeh-perex" : index === last ? "pribeh-zaver" : "pribeh-odstavec"}
+              className={index === 0 ? "pribeh-perex" : index === last ? "pribeh-zaver" : "pribeh-odstavec sazba"}
             >
               {typo(paragraph)}
             </p>
           ))}
+          <figure className="pribeh-rytina" aria-hidden="true">
+            <FlyEngraving />
+            <figcaption className="popisek">{about.figure}</figcaption>
+          </figure>
         </div>
 
         <dl className="cisla" style={{ "--znaku": longest } as CSSProperties}>

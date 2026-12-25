@@ -51,6 +51,7 @@ const siteSchema = z.object({
   about: z.object({
     kicker: text,
     heading: text,
+    figure: text,
     paragraphs: z.array(text).min(1),
     facts: z.array(z.object({ value: text, label: text })),
   }),

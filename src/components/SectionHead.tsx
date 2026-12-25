@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Kerned from "./Kerned";
 
 type Props = {
   /** id nadpisu, na které se odkazuje aria-labelledby oddílu */
@@ -24,7 +25,7 @@ export default function SectionHead({ id, number, kicker, title, children }: Pro
         {kicker}
       </p>
       <h2 id={id} className="font-titulek text-oddil lg:col-span-9 lg:-mt-2">
-        {title}
+        <Kerned>{title}</Kerned>
       </h2>
       {children && <div className="lg:col-span-6 lg:col-start-4">{children}</div>}
     </header>

@@ -137,8 +137,6 @@
 
   p {
     text-wrap: pretty;
-    hyphens: auto;
-    hyphenate-limit-chars: 8 4 4;
   }
 
   address {
@@ -164,6 +162,14 @@
   text-transform: uppercase;
   font-feature-settings: "case";
   hyphens: manual;
+}
+
+/* Odstavec běžné sazby: v úzkém sloupci se slova dělí, aby pravý okraj nebyl příliš zubatý. */
+@utility sazba {
+  @media (max-width: 47.99rem) {
+    hyphens: auto;
+    hyphenate-limit-chars: 9 4 4;
+  }
 }
 
 /* List: obsah stránky v šířce archu. */
@@ -470,32 +476,39 @@
   .titul-obal {
     container-type: inline-size;
     border-top: 1px solid var(--color-cern);
-    padding-top: clamp(0.75rem, 2.2vw, 2rem);
   }
 
   /*
-   * Název vyplní šířku listu: velikost písma = šířka / (počet znaků × průměrná šířka znaku).
-   * Poměr 0,628 je změřený pro Young Serif s daným prostrkáním; počet znaků dodává stránka.
+   * Název vyplní šířku listu od okraje k okraji: velikost písma = šířka / (počet znaků × průměrná
+   * šířka znaku). Poměr 0,6226 a posun o levou mezeru písmene M jsou změřené pro slovo „Moucha“
+   * v Young Serif s tímto prostrkáním; počet znaků dodává stránka. Výška řádku 0,82 em sahá přesně
+   * od horní linky verzálek po účaří, takže mezery nad a pod názvem jsou stejné.
    */
   .titul {
+    --odstup: max(0.095em, 0.625rem);
     position: relative;
+    margin-left: -0.0305em;
+    padding-block: var(--odstup) calc(var(--odstup) - 0.07em);
     font-family: var(--font-titulek);
     font-size: 23vw;
-    font-size: calc(100cqi / (var(--znaku) * 0.628));
+    font-size: calc(100cqi / (var(--znaku) * 0.6226));
     line-height: 0.82;
     letter-spacing: -0.03em;
     white-space: nowrap;
-    padding-bottom: 0.06em;
   }
 
-  /* Moucha sedí na horním tahu písmene; rozměry v em, aby rostla s názvem. */
+  /*
+   * Moucha sedí na posledním písmeni, tam, kde značky nosí ®. Rozměry jsou v em, aby rostla
+   * s názvem; na telefonu má nejmenší velikost, při které je ještě poznat.
+   */
   .titul-moucha {
+    --moucha: max(0.215em, 1.75rem);
     position: absolute;
-    left: 2.61em;
-    top: -0.05em;
-    width: max(0.2em, 2.5rem);
+    right: calc(0.25em - var(--moucha) / 2);
+    top: calc(var(--odstup) + 0.285em - var(--moucha));
+    width: var(--moucha);
     aspect-ratio: 1;
-    rotate: 24deg;
+    rotate: -24deg;
     letter-spacing: 0;
   }
 
@@ -517,8 +530,8 @@
   /* Kdo se po mouše ožene ukazatelem, tomu uletí. */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .titul-moucha:hover svg {
-      translate: -180% -160%;
-      rotate: -70deg;
+      translate: -260% -30%;
+      rotate: -80deg;
       transition-duration: 0.22s;
       transition-delay: 0s;
     }
@@ -543,7 +556,7 @@
 
   .uvod-zprava {
     grid-area: zprava;
-    hyphens: manual;
+    text-wrap: balance;
   }
 
   .uvod-akce {
@@ -669,7 +682,7 @@
 
   .razitko {
     position: relative;
-    width: clamp(9.25rem, 7rem + 7vw, 11.5rem);
+    width: clamp(9.25rem, 7rem + 7vw, 12.5rem);
     aspect-ratio: 1;
     rotate: -9deg;
     /* prázdný otisk, dokud není znám čas */
@@ -824,7 +837,7 @@
 
   /* Sezónní speciál ještě barvu nemá: prázdný šrafovaný vzorek. */
   .vzorek-prazdny {
-    background: repeating-linear-gradient(-45deg, transparent 0 7px, var(--color-cern) 7px 8px);
+    background: repeating-linear-gradient(-45deg, transparent 0 9px, var(--color-cern) 9px 10px);
   }
 
   .vzorek-prazdny > span {
@@ -860,11 +873,13 @@
     font-family: var(--font-udaje);
     font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
+    word-spacing: -0.22em;
     white-space: nowrap;
   }
 
   .udaje-jednotka {
+    margin-left: 0.3em;
     font-size: 0.5em;
     letter-spacing: 0.08em;
   }
@@ -987,8 +1002,25 @@
     font-size: var(--text-mezititulek);
     line-height: 1.12;
     letter-spacing: -0.015em;
-    hyphens: manual;
     text-wrap: balance;
+  }
+
+  /* Rytina mouchy jako obrázek v naučném slovníku. */
+  .pribeh-rytina {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+
+  .pribeh-rytina svg {
+    flex: none;
+    width: clamp(7rem, 30vw, 9.5rem);
+    aspect-ratio: 1;
+  }
+
+  .pribeh-rytina figcaption {
+    padding-bottom: 0.5rem;
+    color: var(--color-sed);
   }
 
   @media (min-width: 64rem) {
@@ -999,6 +1031,19 @@
 
     .pribeh-perex {
       grid-column: 4 / span 8;
+    }
+
+    .pribeh-rytina {
+      grid-column: 1 / span 3;
+      grid-row: 1 / span 2;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .pribeh-rytina svg {
+      width: min(100%, 15rem);
+      margin-left: -0.75rem;
     }
 
     .pribeh-odstavec {
@@ -1014,14 +1059,15 @@
 
   /* Čtyři údaje velkými číslicemi. Písmo je všude stejně velké a řídí se nejdelším údajem. */
   .cisla {
+    --sloupcu: 2;
+    container-type: inline-size;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--sloupcu), minmax(0, 1fr));
     margin-top: clamp(3rem, 6vw, 5.5rem);
     border-top: 1px solid var(--color-cern);
   }
 
   .cisla > div {
-    container-type: inline-size;
     display: flex;
     flex-direction: column-reverse;
     justify-content: flex-end;
@@ -1044,7 +1090,7 @@
   .cisla dd {
     font-family: var(--font-titulek);
     font-size: 2.75rem;
-    font-size: min(8rem, calc(96cqi / (var(--znaku) * 0.62)));
+    font-size: min(8rem, calc((100cqi / var(--sloupcu) - 2.25rem) / (var(--znaku) * 0.58)));
     line-height: 0.95;
     letter-spacing: -0.03em;
     white-space: nowrap;
@@ -1052,7 +1098,7 @@
 
   @media (min-width: 64rem) {
     .cisla {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      --sloupcu: 4;
     }
 
     .cisla > div,
@@ -1084,18 +1130,28 @@
     color: var(--color-rumelka);
   }
 
-  .pozvanka-nadpis {
-    font-size: 17.5vw;
-    line-height: 0.88;
-    letter-spacing: -0.03em;
-    hyphens: manual;
+  .pozvanka-obal {
+    container-type: inline-size;
   }
 
+  .pozvanka-nadpis {
+    margin-left: -0.02em;
+    font-size: min(21vw, 6.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+
+  /* Od tabletu je nadpis na jednom řádku přes celou šířku jako plakátový titulek. */
   @media (min-width: 48rem) {
     .pozvanka-nadpis {
-      font-size: min(10.1vw, 10.1rem);
+      font-size: min(13rem, calc(100cqi / (var(--znaku) * 0.479)));
       white-space: nowrap;
     }
+  }
+
+  /* Viz Kerned.tsx: mezera za ď a ť. */
+  .hacek {
+    letter-spacing: -0.1em;
   }
 
   /* ── Návštěva a jízdní řád ────────────────────────────────────── */
@@ -1129,18 +1185,25 @@
 
   .jizdni-rad {
     --sloupec-dny: 4.75rem;
-    --sloupec-cas: 9.25rem;
+    --sloupec-cas: 13.25rem;
     margin-top: 0.75rem;
     border-top: 4px solid var(--color-cern);
     font-family: var(--font-udaje);
   }
 
   .jr-hlava {
-    display: none;
+    display: grid;
+    grid-template-columns: var(--sloupec-dny) minmax(0, 1fr);
+    padding-block: 0.5rem;
     font-size: var(--text-popisek);
     letter-spacing: var(--text-popisek--letter-spacing);
     text-transform: uppercase;
     color: var(--color-sed);
+  }
+
+  /* Na telefonu jsou hodiny nad pruhem, sloupec pro ně v záhlaví není. */
+  .jr-hlava > :nth-child(2) {
+    display: none;
   }
 
   .jr-osa {
@@ -1239,6 +1302,10 @@
 
     .jr-hlava {
       padding-block: 0.625rem;
+    }
+
+    .jr-hlava > :nth-child(2) {
+      display: block;
     }
 
     .jr-radek {

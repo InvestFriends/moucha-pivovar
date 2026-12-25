@@ -42,7 +42,7 @@ export default function Visit() {
 
           <div className="navsteva-rezervace">
             <h3 className="popisek">{reservations.heading}</h3>
-            <p className="mt-3">{typo(reservations.text)}</p>
+            <p className="sazba mt-3">{typo(reservations.text)}</p>
             <p className="mt-4">
               <a href={`mailto:${contact.email}`} className="odkaz font-udaje text-udaj">
                 {contact.email}

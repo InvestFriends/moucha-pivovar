@@ -4,6 +4,7 @@ import { site } from "@/lib/content";
 import { formatAbv, typo } from "@/lib/format";
 import { sectionNumber } from "@/lib/numbering";
 import { palette } from "@/lib/palette";
+import Kerned from "./Kerned";
 import SectionHead from "./SectionHead";
 
 const inks = { cern: palette.cern, papir: palette.papir };
@@ -41,9 +42,11 @@ export default function BeerMenu() {
                 <span>{index + 1}</span>
               </div>
               <div className="pivo-text">
-                <h3 className="font-titulek text-pivo">{beer.name}</h3>
+                <h3 className="font-titulek text-pivo lining-nums">
+                  <Kerned>{beer.name}</Kerned>
+                </h3>
                 <p className="popisek mt-3">{beer.style}</p>
-                <p className="mt-4 max-w-[34rem]">{typo(beer.description)}</p>
+                <p className="sazba mt-4 max-w-[34rem]">{typo(beer.description)}</p>
               </div>
               <dl className="udaje">
                 <div>
