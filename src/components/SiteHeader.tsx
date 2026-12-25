@@ -1,0 +1,89 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { FlyMark } from "./Fly";
+
+type NavItem = { label: string; href: string };
+
+const MENU_ID = "hlavni-menu";
+
+/**
+ * Živé záhlaví listu: značka a navigace. Na úzké obrazovce se navigace rozbaluje tlačítkem;
+ * zavře ji výběr odkazu, klávesa Escape, klepnutí mimo i odchod fokusu.
+ */
+export default function SiteHeader({ name, items }: { name: string; items: NavItem[] }) {
+  const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    };
+    // Na široké obrazovce je navigace vidět celá, rozbalený stav tam nemá co dělat.
+    const wide = typeof window.matchMedia === "function" ? window.matchMedia("(min-width: 48rem)") : null;
+    const onWide = () => {
+      if (wide?.matches) setOpen(false);
+    };
+
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    wide?.addEventListener("change", onWide);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+      wide?.removeEventListener("change", onWide);
+    };
+  }, [open]);
+
+  return (
+    <header
+      ref={header}
+      className="hlavicka"
+      onBlur={(event) => {
+        if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <div className="list flex h-(--hlavicka) items-center justify-between gap-4">
+        <a href="#" className="znacka">
+          <FlyMark className="znacka-moucha" />
+          <span>{name}</span>
+        </a>
+
+        <nav aria-label="Hlavní navigace" className="flex items-center">
+          <button
+            ref={toggle}
+            type="button"
+            className="menu-tlacitko"
+            aria-expanded={open}
+            aria-controls={MENU_ID}
+            onClick={() => setOpen((value) => !value)}
+          >
+            Menu
+            <span className="menu-ikona" aria-hidden="true" />
+          </button>
+
+          <ul id={MENU_ID} className="menu" data-open={open}>
+            {items.map((item, index) => (
+              <li key={item.href}>
+                <a href={item.href} onClick={() => setOpen(false)}>
+                  <span className="menu-cislo" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+  );
+}

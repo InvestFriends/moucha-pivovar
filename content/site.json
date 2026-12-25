@@ -17,12 +17,20 @@
   ],
   "hero": {
     "primaryCta": { "label": "Naše piva", "href": "#piva" },
-    "secondaryCta": { "label": "Navštivte nás", "href": "#navstivte" }
+    "secondaryCta": { "label": "Navštivte nás", "href": "#navstivte" },
+    "established": "Založeno",
+    "onTap": "Na čepu"
   },
   "beers": {
     "kicker": "Výběr",
     "heading": "Naše piva",
     "intro": "Každou várku vaříme s péčí o každý detail – od výběru surovin až po čepování.",
+    "labels": {
+      "abv": "Alkohol",
+      "ibu": "Hořkost",
+      "ibuUnit": "IBU",
+      "ibuUnitLong": "mezinárodní jednotky hořkosti"
+    },
     "items": [
       {
         "slug": "moucha-11",
@@ -95,6 +103,7 @@
     },
     "hours": {
       "heading": "Otevírací doba",
+      "labels": { "days": "Den", "time": "Hodiny", "today": "dnes", "now": "teď" },
       "rules": [
         { "days": [1, 2, 3, 4], "open": "14:00", "close": "22:00" },
         { "days": [5, 6], "open": "12:00", "close": "24:00" },
@@ -107,9 +116,12 @@
     }
   },
   "contact": {
+    "kicker": "Napište nám",
     "heading": "Kontakt",
+    "emailLabel": "E-mail",
     "email": "info@pivovarmoucha.cz",
     "instagram": {
+      "label": "Instagram",
       "handle": "pivovarmoucha",
       "url": "https://instagram.com/pivovarmoucha"
     }
@@ -118,6 +130,7 @@
     "blurb": "Řemeslný pivovar z pražského Braníku. Pivo s charakterem.",
     "navHeading": "Navigace",
     "rights": "Všechna práva vyhrazena.",
-    "legal": "Pijte zodpovědně. Alkohol není pro osoby mladší 18 let."
+    "legal": "Pijte zodpovědně. Alkohol není pro osoby mladší 18 let.",
+    "ageMark": "18+"
   }
 }

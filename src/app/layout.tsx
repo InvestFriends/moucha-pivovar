@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { site } from "@/lib/content";
 import { isPublic, siteUrl } from "@/lib/site-url";
+import { text, titulek, udaje } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,16 +18,20 @@ export const metadata: Metadata = {
   ...(isPublic ? { alternates: { canonical: "/" } } : { robots: { index: false, follow: false } }),
 };
 
+// Barva papíru (--color-papir), aby lišta prohlížeče na telefonu splynula se stránkou.
+export const viewport: Viewport = {
+  themeColor: "#f4f1ea",
+  colorScheme: "light",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="cs">
-      <body className="bg-stone-950 text-stone-100 antialiased">
-        {children}
-      </body>
+    <html lang="cs" className={`${titulek.variable} ${text.variable} ${udaje.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

@@ -36,11 +36,12 @@ const siteSchema = z.object({
   founded: z.int().min(1000).max(2100),
   seo: z.object({ title: text, description: text, shareDescription: text }),
   nav: z.array(link).min(1),
-  hero: z.object({ primaryCta: link, secondaryCta: link }),
+  hero: z.object({ primaryCta: link, secondaryCta: link, established: text, onTap: text }),
   beers: z.object({
     kicker: text,
     heading: text,
     intro: text,
+    labels: z.object({ abv: text, ibu: text, ibuUnit: text, ibuUnitLong: text }),
     items: z
       .array(beerSchema)
       .min(1)
@@ -60,6 +61,7 @@ const siteSchema = z.object({
     address: z.object({ heading: text, lines: z.array(text).min(1) }),
     hours: z.object({
       heading: text,
+      labels: z.object({ days: text, time: text, today: text, now: text }),
       rules: z
         .array(hoursRuleSchema)
         .min(1)
@@ -71,11 +73,13 @@ const siteSchema = z.object({
     reservations: z.object({ heading: text, text }),
   }),
   contact: z.object({
+    kicker: text,
     heading: text,
+    emailLabel: text,
     email: z.email(),
-    instagram: z.object({ handle: text, url: z.url({ protocol: /^https$/ }) }),
+    instagram: z.object({ label: text, handle: text, url: z.url({ protocol: /^https$/ }) }),
   }),
-  footer: z.object({ blurb: text, navHeading: text, rights: text, legal: text }),
+  footer: z.object({ blurb: text, navHeading: text, rights: text, legal: text, ageMark: text }),
 });
 
 export type Site = z.infer<typeof siteSchema>;

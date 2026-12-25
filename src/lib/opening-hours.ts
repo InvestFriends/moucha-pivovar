@@ -35,7 +35,8 @@ export type OpeningStatus =
   | { open: false; opensAt: string; inDays: number; weekday: number }
   | { open: false; opensAt: null };
 
-function toMinutes(time: string): number {
+/** „14:30“ → 870 minut od půlnoci. */
+export function toMinutes(time: string): number {
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;
 }
