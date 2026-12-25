@@ -1,14 +1,27 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { site } from "@/lib/content";
+import { palette } from "@/lib/palette";
+import { isPublic, siteUrl } from "@/lib/site-url";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Pivovar Moucha | Brání, Praha",
-  description: "Řemeslný pivovar Moucha z pražského Braníku. Vaříme pivo s láskou k tradici a chuti.",
+  metadataBase: new URL(siteUrl),
+  title: site.seo.title,
+  description: site.seo.description,
   openGraph: {
-    title: "Pivovar Moucha",
-    description: "Řemeslný pivovar z pražského Braníku",
+    title: site.name,
+    description: site.seo.shareDescription,
     type: "website",
+    locale: "cs_CZ",
+    siteName: site.name,
   },
+  ...(isPublic ? { alternates: { canonical: "/" } } : { robots: { index: false, follow: false } }),
+};
+
+export const viewport: Viewport = {
+  themeColor: palette.pivo,
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -17,10 +30,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="cs">
-      <body className="bg-stone-950 text-stone-100 antialiased">
-        {children}
-      </body>
+    <html lang="cs" className={fontVariables}>
+      <body>{children}</body>
     </html>
   );
 }

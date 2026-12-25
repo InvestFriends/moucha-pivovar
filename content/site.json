@@ -1,0 +1,149 @@
+{
+  "name": "Pivovar Moucha",
+  "shortName": "Moucha",
+  "tagline": "Řemeslný pivovar",
+  "claim": "Vaříme pivo s charakterem v srdci pražského Braníku od roku 2019.",
+  "founded": 2019,
+  "seo": {
+    "title": "Pivovar Moucha | Braník, Praha",
+    "description": "Řemeslný pivovar Moucha z pražského Braníku. Vaříme pivo s láskou k tradici a chuti.",
+    "shareDescription": "Řemeslný pivovar z pražského Braníku"
+  },
+  "nav": [
+    { "label": "Naše piva", "href": "#piva" },
+    { "label": "O nás", "href": "#o-nas" },
+    { "label": "Navštivte nás", "href": "#navstivte" },
+    { "label": "Kontakt", "href": "#kontakt" }
+  ],
+  "hero": {
+    "primaryCta": { "label": "Naše piva", "href": "#piva" },
+    "secondaryCta": { "label": "Navštivte nás", "href": "#navstivte" },
+    "sticker": "Čepujeme přímo z tanků",
+    "onTap": "Na čepu"
+  },
+  "beers": {
+    "kicker": "Výběr",
+    "heading": "Naše piva",
+    "intro": "Každou várku vaříme s péčí o každý detail – od výběru surovin až po čepování.",
+    "labels": {
+      "abv": "Alkohol",
+      "ibu": "Hořkost",
+      "ibuUnit": "IBU",
+      "ibuUnitLong": "mezinárodní jednotky hořkosti"
+    },
+    "items": [
+      {
+        "slug": "moucha-11",
+        "name": "Moucha 11°",
+        "style": "Světlý ležák",
+        "abv": 4.5,
+        "ibu": 28,
+        "description": "Klasický český světlý ležák chmelený žateckým chmelem. Zlatavá barva, jemná hořkost a osvěžující dozvuk – pivo, které tady vaříme od začátku.",
+        "color": "#e3a016"
+      },
+      {
+        "slug": "temna-moucha",
+        "name": "Temná Moucha",
+        "style": "Tmavý ležák",
+        "abv": 5.2,
+        "ibu": 22,
+        "description": "Plné tmavé pivo s tóny pražených sladů, čokolády a sušeného ovoce. Hedvábně hladké, bez přílišné sladkosti.",
+        "color": "#3a1d10"
+      },
+      {
+        "slug": "brana-ipa",
+        "name": "Brána IPA",
+        "style": "India Pale Ale",
+        "abv": 6.1,
+        "ibu": 55,
+        "description": "Moderní IPA s výrazným citrusovým a tropickým aroma. Americké chmelové odrůdy Citra a Mosaic na lehkém karamelovém základu.",
+        "color": "#d27a1e"
+      },
+      {
+        "slug": "moucha-weizen",
+        "name": "Moucha Weizen",
+        "style": "Pšeničné pivo",
+        "abv": 4.8,
+        "ibu": 14,
+        "description": "Bavorský weizen plný banánových a hřebíčkových tónů. Nefiltrovaný, zakalený a svěží – ideální na letní odpoledne.",
+        "color": "#f0c24b"
+      }
+    ],
+    "seasonal": {
+      "text": "Sezónní speciály a limitované edice vyhlašujeme na",
+      "linkLabel": "Instagramu"
+    }
+  },
+  "about": {
+    "kicker": "Příběh",
+    "heading": "O pivovaru",
+    "paragraphs": [
+      "Pivovar Moucha vznikl v roce 2019 z jednoduché touhy po dobrém pivu. Začínali jsme v garáži, dnes vaříme v moderním minipivovaru přímo v Braníku – čtvrti s dlouhou pivovarskou tradicí.",
+      "Braník pivo vaří odjakživa. My na tuto tradici navazujeme a zároveň ji posouváme – hrajeme si s novými chmelovými odrůdami, pšeničnými styly i tmavými ležáky. Vždy ale zůstáváme věrní jednomu: kvalitním surovinám a trpělivosti.",
+      "Moucha není jen pivovar. Je to místo, kde se potkáváme, povídáme a pijeme pivo, které nás baví vařit."
+    ],
+    "facts": [
+      { "value": "2019", "label": "Rok založení" },
+      { "value": "4+", "label": "Stálé druhy" },
+      { "value": "12", "label": "Sezónní speciály ročně" },
+      { "value": "Braník", "label": "Praha, s láskou" }
+    ]
+  },
+  "invite": {
+    "heading": "Přijďte ochutnat",
+    "text": "Taproom má otevřeno každý den. Čepujeme přímo z tanků.",
+    "cta": { "label": "Kde nás najdete", "href": "#navstivte" }
+  },
+  "visit": {
+    "kicker": "Taproom",
+    "heading": "Navštivte nás",
+    "address": {
+      "heading": "Adresa",
+      "lines": ["Pivovar Moucha", "Braník", "Praha 4"]
+    },
+    "hours": {
+      "heading": "Otevírací doba",
+      "labels": { "today": "dnes", "closed": "zavřeno" },
+      "rules": [
+        { "days": [1, 2, 3, 4], "open": "14:00", "close": "22:00" },
+        { "days": [5, 6], "open": "12:00", "close": "24:00" },
+        { "days": [7], "open": "12:00", "close": "20:00" }
+      ]
+    },
+    "reservations": {
+      "heading": "Rezervace a akce",
+      "text": "Pro větší skupiny a soukromé akce nás kontaktujte předem. Rádi vám připravíme ochutnávku."
+    }
+  },
+  "contact": {
+    "kicker": "Napište nám",
+    "heading": "Kontakt",
+    "emailLabel": "E-mail",
+    "email": "info@pivovarmoucha.cz",
+    "instagram": {
+      "label": "Instagram",
+      "handle": "pivovarmoucha",
+      "url": "https://instagram.com/pivovarmoucha"
+    }
+  },
+  "footer": {
+    "blurb": "Řemeslný pivovar z pražského Braníku. Pivo s charakterem.",
+    "navHeading": "Navigace",
+    "rights": "Všechna práva vyhrazena.",
+    "legal": "Pijte zodpovědně. Alkohol není pro osoby mladší 18 let.",
+    "ageMark": "18+",
+    "toTop": "Nahoru"
+  },
+  "ui": {
+    "skipToContent": "Přeskočit na obsah",
+    "mainNav": "Hlavní navigace",
+    "menu": "Menu",
+    "pauseTicker": "Zastavit běžící pás"
+  },
+  "notFound": {
+    "kicker": "Stránka nenalezena",
+    "heading": "Tahle stránka uletěla",
+    "text": "Na této adrese nic není. Piva, otevírací dobu i kontakt najdete na úvodní stránce.",
+    "back": "Zpět na úvod"
+  }
+}
