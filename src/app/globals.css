@@ -77,6 +77,8 @@
     --mezera: clamp(1rem, 2.2vw, 2rem);
     /* výška živého záhlaví */
     --hlavicka: 3.25rem;
+    /* odstup oddílu od sousedů nahoře i dole */
+    --oddil: clamp(3.5rem, 8vw, 7.5rem);
     color-scheme: light;
   }
 
@@ -88,6 +90,7 @@
 
   html {
     background: var(--color-papir);
+    /* Cíl odkazu zastaví kus pod živým záhlavím. */
     scroll-padding-top: calc(var(--hlavicka) + 1.25rem);
     /* Žádné dopočítané tučné ani kurzivní řezy, které písma nemají. */
     font-synthesis: none;
@@ -188,7 +191,10 @@
     left: var(--okraj);
     top: 0.5rem;
     z-index: 50;
-    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
     background: var(--color-cern);
     color: var(--color-papir);
     font-family: var(--font-udaje);
@@ -218,6 +224,10 @@
     translate: 0 0.2em;
   }
 
+  :is(a, button):hover > .sipka[data-smer="up"] {
+    translate: 0 -0.2em;
+  }
+
   :is(a, button):hover > .sipka[data-smer="up-right"] {
     translate: 0.15em -0.15em;
   }
@@ -236,6 +246,7 @@
     line-height: 1.2;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    white-space: nowrap;
     transition:
       background-color 0.18s,
       color 0.18s;
@@ -261,11 +272,19 @@
 
   /* Odkaz v textu: podtržení přímou barvou. */
   .odkaz {
+    position: relative;
     text-decoration: underline;
     text-decoration-color: var(--color-rumelka);
     text-decoration-thickness: 0.09em;
     text-underline-offset: 0.2em;
     transition: color 0.18s;
+  }
+
+  /* Řádek textu je nízký; plocha pro prst sahá nad něj i pod něj, aby měla aspoň 44 px. */
+  .odkaz::after {
+    content: "";
+    position: absolute;
+    inset: -0.875rem 0;
   }
 
   .odkaz:hover {
@@ -290,6 +309,7 @@
     text-decoration: underline;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.5em;
+    white-space: nowrap;
     transition: color 0.18s;
   }
 
@@ -426,6 +446,17 @@
     color: var(--color-rumelka);
   }
 
+  /* Podtržení je připravené u každé položky; vidět je u oddílu, který má čtenář před sebou. */
+  .menu-nazev {
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 0.16em;
+    transition: text-decoration-color 0.18s;
+  }
+
+  .menu a[aria-current] .menu-nazev {
+    text-decoration-color: currentColor;
+  }
+
   @media (min-width: 48rem) {
     .menu-tlacitko {
       display: none;
@@ -455,13 +486,18 @@
       font-weight: 500;
       letter-spacing: var(--text-popisek--letter-spacing);
       text-transform: uppercase;
-      text-decoration: underline transparent 1.5px;
-      text-underline-offset: 0.55em;
-      transition: text-decoration-color 0.18s;
     }
 
     .menu a:hover {
       color: inherit;
+    }
+
+    .menu-nazev {
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 0.55em;
+    }
+
+    .menu a:hover .menu-nazev {
       text-decoration-color: var(--color-rumelka);
     }
   }
@@ -740,6 +776,27 @@
     --moucha-papir: transparent;
   }
 
+  /* Nejužší telefony: tlačítka i razítko se zmenší, aby se vedle sebe vešly bez zalomení. */
+  @media (max-width: 22.49rem) {
+    .razitko {
+      width: 8rem;
+      margin-right: 0;
+    }
+
+    .uvod-akce :is(.tlacitko, .odkaz-sipka) {
+      letter-spacing: 0.04em;
+    }
+
+    .uvod-akce .tlacitko {
+      gap: 0.625rem;
+      padding-inline: 0.875rem;
+    }
+
+    .uvod-akce .odkaz-sipka {
+      gap: 0.5rem;
+    }
+  }
+
   /* Stav jako řádek textu u otevírací doby. */
   .stav {
     min-height: 1.4em;
@@ -781,8 +838,13 @@
 
   /* ── Oddíly ───────────────────────────────────────────────────── */
 
+  /*
+   * Po skoku z navigace má pod záhlavím stát silná linka oddílu, ne jeho prázdný horní odstup
+   * a nad ním konec předchozího oddílu. Záporný okraj cíle proto odstup odečte.
+   */
   .oddil {
-    padding-block: clamp(3.5rem, 8vw, 7.5rem);
+    padding-block: var(--oddil);
+    scroll-margin-top: calc(0.5rem - var(--oddil));
   }
 
   /* ── Pivní lístek ─────────────────────────────────────────────── */
@@ -796,7 +858,8 @@
     row-gap: 1.25rem;
     padding-bottom: 2.25rem;
     border-top: 1px solid var(--color-cern);
-    scroll-margin-top: calc(var(--hlavicka) - 1px);
+    /* po skoku z přehledu „Na čepu“ splyne horní linka piva s linkou záhlaví */
+    scroll-margin-top: -1.25rem;
   }
 
   /* Vzorek barvy piva: plocha v barvě piva, nahoře proužek pěny, v ní pořadové číslo. */
@@ -993,6 +1056,21 @@
     color: var(--color-rumelka);
   }
 
+  /*
+   * Na nejužších telefonech by vedle třířádkové iniciály nezbylo místo na „2019 z jednoduché“
+   * (pevné mezery to drží pohromadě) a řádek před tím by zůstal skoro prázdný. Iniciála je tu
+   * proto jen přes dva řádky a perex o stupeň menší.
+   */
+  @media (max-width: 22.49rem) {
+    .pribeh-perex {
+      font-size: 1.25rem;
+    }
+
+    .pribeh-perex::first-letter {
+      font-size: 2.62em;
+    }
+  }
+
   .pribeh-odstavec {
     max-width: 36rem;
   }
@@ -1093,6 +1171,8 @@
     font-size: min(8rem, calc((100cqi / var(--sloupcu) - 2.25rem) / (var(--znaku) * 0.58)));
     line-height: 0.95;
     letter-spacing: -0.03em;
+    /* samostatná čísla verzálkovými číslicemi; skákavé „12“ vypadá jako „I2“ */
+    font-variant-numeric: lining-nums;
     white-space: nowrap;
   }
 
@@ -1230,7 +1310,8 @@
     display: grid;
     grid-template-columns: var(--sloupec-dny) minmax(0, 1fr);
     align-items: baseline;
-    padding-block: 1rem 1.125rem;
+    /* dole zbývá místo na popisek rysky „teď“ */
+    padding-block: 1rem 1.625rem;
     border-top: 1px solid var(--color-cern);
   }
 
@@ -1284,11 +1365,34 @@
 
   .jr-ted {
     position: absolute;
-    inset-block: -0.375rem;
+    inset-block: -0.25rem;
     width: 2px;
     margin-left: -1px;
     background: var(--color-cern);
     outline: 2px solid var(--color-papir);
+  }
+
+  /* Popisek rysky visí pod osou; u krajů osy se zarovná dovnitř. */
+  .jr-ted > span {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 50%;
+    translate: -50% 0;
+    font-size: var(--text-popisek);
+    line-height: 1;
+    letter-spacing: var(--text-popisek--letter-spacing);
+    text-transform: uppercase;
+  }
+
+  .jr-ted[data-kraj="zacatek"] > span {
+    left: -1px;
+    translate: 0 0;
+  }
+
+  .jr-ted[data-kraj="konec"] > span {
+    left: auto;
+    right: -1px;
+    translate: 0 0;
   }
 
   @media (min-width: 48rem) {
@@ -1309,7 +1413,11 @@
     }
 
     .jr-radek {
-      padding-block: 1.375rem;
+      padding-block: 1.5rem;
+    }
+
+    .jr-ted {
+      inset-block: -0.375rem;
     }
 
     .jr-radek dd {
@@ -1345,8 +1453,8 @@
 
   .kontakty > li {
     display: grid;
-    gap: 0.25rem var(--mezera);
-    padding-block: 1rem 1.25rem;
+    column-gap: var(--mezera);
+    padding-block: 0.875rem 0.5rem;
     border-top: 1px solid var(--color-cern);
   }
 
@@ -1363,6 +1471,8 @@
     display: inline-flex;
     align-items: baseline;
     gap: 0.2em;
+    /* odstup řádku je součástí odkazu, aby byl i na telefonu dost vysoký pro prst */
+    padding-block: 0.5rem 0.75rem;
     font-family: var(--font-titulek);
     font-size: 1.5rem;
     font-size: min(6.5rem, calc(92cqi / (var(--znaku) * 0.56)));
@@ -1385,7 +1495,7 @@
     .kontakty > li {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       align-items: baseline;
-      padding-block: 1.25rem 1.75rem;
+      padding-block: 0.75rem 1rem;
     }
 
     .kontakty .popisek {
@@ -1397,23 +1507,48 @@
     }
   }
 
-  /* ── Tiráž ────────────────────────────────────────────────────── */
+  /* ── Tiráž: pata listu tištěná negativně ──────────────────────── */
 
   .paticka {
-    padding-top: clamp(2rem, 5vw, 4rem);
+    /* značka je na černé vytištěná papírem, vnitřek křídel zůstává černý */
+    --moucha-papir: var(--color-cern);
+    background: var(--color-cern);
+    color: var(--color-papir);
+  }
+
+  .paticka :focus-visible {
+    outline-color: var(--color-papir);
+  }
+
+  .paticka-mrizka {
+    display: grid;
+    gap: 2.5rem var(--mezera);
+    padding-block: clamp(2.75rem, 6vw, 4.5rem) clamp(2.5rem, 5vw, 3.5rem);
   }
 
   .paticka-odkaz {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-block: 0.625rem;
+    line-height: 1.5;
+  }
+
+  .paticka-odkaz > :first-child {
+    font-family: var(--font-udaje);
+    font-size: var(--text-popisek);
+    letter-spacing: var(--text-popisek--letter-spacing);
+    color: var(--color-linka);
+  }
+
+  .paticka-odkaz > :last-child {
     text-decoration: underline transparent 0.09em;
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.22em;
     transition: text-decoration-color 0.18s;
   }
 
-  .paticka-odkaz:hover {
-    text-decoration-color: var(--color-rumelka);
+  .paticka-odkaz:hover > :last-child {
+    text-decoration-color: currentColor;
   }
 
   /* Značka 18+ jako na etiketě. */
@@ -1421,13 +1556,65 @@
     flex: none;
     display: grid;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border: 1.5px solid var(--color-cern);
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1.5px solid currentColor;
     border-radius: 50%;
     font-family: var(--font-udaje);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: -0.02em;
+  }
+
+  .paticka-spodek {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--color-sed);
+    color: var(--color-linka);
+  }
+
+  .paticka-nahoru {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    color: var(--color-papir);
+    transition: color 0.18s;
+  }
+
+  .paticka-nahoru:hover {
+    color: var(--color-linka);
+  }
+
+  @media (min-width: 48rem) {
+    .paticka-mrizka {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .paticka-znacka {
+      grid-column: span 5;
+    }
+
+    .paticka-navigace {
+      grid-column: span 3;
+    }
+
+    .paticka-vek {
+      grid-column: span 4;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .paticka-znacka {
+      grid-column: span 6;
+    }
+
+    .paticka-vek {
+      grid-column: span 3;
+    }
   }
 }

@@ -1,4 +1,4 @@
-const ROTATION = { right: 0, down: 90, "up-right": -45 } as const;
+const ROTATION = { right: 0, down: 90, up: -90, "up-right": -45 } as const;
 
 /** Šipka k odkazům a tlačítkům. Písma webu šipky neobsahují, proto je kreslená. */
 export default function Arrow({ direction = "right" }: { direction?: keyof typeof ROTATION }) {

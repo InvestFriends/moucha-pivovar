@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { sectionNumber } from "@/lib/numbering";
+import { useCurrentSection } from "@/lib/use-current-section";
 import { FlyMark } from "./Fly";
 
 type NavItem = { label: string; href: string };
@@ -8,11 +10,13 @@ type NavItem = { label: string; href: string };
 const MENU_ID = "hlavni-menu";
 
 /**
- * Živé záhlaví listu: značka a navigace. Na úzké obrazovce se navigace rozbaluje tlačítkem;
- * zavře ji výběr odkazu, klávesa Escape, klepnutí mimo i odchod fokusu.
+ * Živé záhlaví listu: značka a navigace, v níž je podtržený oddíl, který má čtenář před sebou.
+ * Na úzké obrazovce se navigace rozbaluje tlačítkem; zavře ji výběr odkazu, klávesa Escape,
+ * klepnutí mimo i odchod fokusu.
  */
 export default function SiteHeader({ name, items }: { name: string; items: NavItem[] }) {
   const [open, setOpen] = useState(false);
+  const current = useCurrentSection(items.map((item) => item.href));
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
@@ -71,13 +75,17 @@ export default function SiteHeader({ name, items }: { name: string; items: NavIt
           </button>
 
           <ul id={MENU_ID} className="menu" data-open={open}>
-            {items.map((item, index) => (
+            {items.map((item) => (
               <li key={item.href}>
-                <a href={item.href} onClick={() => setOpen(false)}>
+                <a
+                  href={item.href}
+                  aria-current={current === item.href ? "location" : undefined}
+                  onClick={() => setOpen(false)}
+                >
                   <span className="menu-cislo" aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
+                    {sectionNumber(items, item.href)}
                   </span>
-                  {item.label}
+                  <span className="menu-nazev">{item.label}</span>
                 </a>
               </li>
             ))}

@@ -23,7 +23,7 @@ export default function Visit() {
         <div className="navsteva">
           <div className="navsteva-adresa">
             <h3 className="popisek">{address.heading}</h3>
-            <address className="font-titulek text-mezititulek mt-3">
+            <address className="font-titulek text-mezititulek mt-3 lining-nums">
               {address.lines.map((line) => (
                 <span key={line} className="block">
                   {line}

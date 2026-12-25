@@ -9,10 +9,12 @@ import { useOpeningStatus } from "@/lib/use-opening-status";
 type Labels = { days: string; time: string; today: string; now: string };
 
 const percent = (share: number) => `${(share * 100).toFixed(3)}%`;
+/** U krajů osy se popisek rysky zarovná dovnitř, aby z ní nevyčníval. */
+const edge = (share: number) => (share < 0.08 ? "zacatek" : share > 0.92 ? "konec" : undefined);
 
 /**
  * Otevírací doba jako jízdní řád: dny, hodiny a pruh na časové ose. Tabulka je úplná už v předem
- * vygenerované stránce; v prohlížeči se k ní přidá jen značka dnešního dne a ryska aktuálního času.
+ * vygenerované stránce; v prohlížeči se k ní přidá jen značka dnešního dne a ryska „teď“.
  */
 export default function Timetable({ rules, labels }: { rules: HoursRule[]; labels: Labels }) {
   const table = buildTimetable(rules);
@@ -46,7 +48,11 @@ export default function Timetable({ rules, labels }: { rules: HoursRule[]; label
                 <span className="jr-cas">{formatTimeRange(rule.open, rule.close)}</span>
                 <span className="jr-graf" aria-hidden="true">
                   <span className="jr-pruh" style={{ left: percent(start), width: percent(end - start) }} />
-                  {today && now !== null && <span className="jr-ted" style={{ left: percent(now) }} />}
+                  {today && now !== null && (
+                    <span className="jr-ted" style={{ left: percent(now) }} data-kraj={edge(now)}>
+                      <span>{labels.now}</span>
+                    </span>
+                  )}
                 </span>
               </dd>
             </div>
