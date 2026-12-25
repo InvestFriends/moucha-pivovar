@@ -63,7 +63,7 @@ export default function SiteHeader({ name, items, labels }: { name: string; item
           <span>{name}</span>
         </a>
 
-        <nav aria-label={labels.nav} className="flex items-center">
+        <nav aria-label={labels.nav} className="flex shrink-0 items-center">
           <button
             ref={toggle}
             type="button"
