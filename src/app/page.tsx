@@ -119,7 +119,7 @@ export default function Home() {
               >
                 <div className="flex items-start gap-6">
                   <div
-                    className={`w-14 h-14 rounded-full flex-shrink-0 ${beer.color} opacity-80 group-hover:opacity-100 transition-opacity`}
+                    className={`w-14 h-14 rounded-full shrink-0 ${beer.color} opacity-80 group-hover:opacity-100 transition-opacity`}
                   />
                   <div>
                     <div className="flex items-baseline gap-3 mb-1">

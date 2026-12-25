@@ -12,7 +12,7 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-stone-950/90 backdrop-blur-sm border-b border-stone-800">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-stone-950/90 backdrop-blur-xs border-b border-stone-800">
       <div className="max-w-6xl mx-auto px-6 flex items-center justify-between h-16">
         <a href="#" className="font-serif text-2xl text-amber-400 tracking-wide">
           Moucha
