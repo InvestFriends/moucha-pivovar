@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { site } from "@/lib/content";
-import { widestLine, type FitOptions } from "@/lib/fit";
+import { widestAdvance, type FitOptions } from "@/lib/fit";
 import { typo } from "@/lib/format";
 import { sectionNumber } from "@/lib/numbering";
 import OpeningStatus from "./OpeningStatus";
@@ -14,9 +14,9 @@ const ADDRESS: FitOptions = { tracking: -0.01, lining: true };
 export default function Visit() {
   const { visit, contact } = site;
   const { address, hours, reservations } = visit;
-  // Nejširší řádek adresy určuje, jak velké písmo se do úzkého sloupce vejde.
+  // Nejširší řádek adresy určuje, jak velké písmo se do úzkého sloupce vejde bez zalomení.
   const addressStyle = {
-    "--sirka": widestLine(address.lines, ADDRESS),
+    "--sirka": widestAdvance(address.lines, ADDRESS),
     "--prostrkani": ADDRESS.tracking,
   } as CSSProperties;
 

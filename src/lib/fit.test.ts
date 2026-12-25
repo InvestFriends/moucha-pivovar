@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CARON_GAP, CARON_TRACKING } from "./caron";
 import { displayKerning, displayLiningBase, displayMetrics } from "./display-metrics";
-import { fitLine, widestLine, widestWord } from "./fit";
+import { fitLine, widestAdvance, widestLine, widestWord } from "./fit";
 
 const advance = (char: string) => displayMetrics[char][0];
 const kern = (pair: string) => {
@@ -18,6 +18,7 @@ describe("fitLine", () => {
     const [width, left, right, top, bottom] = displayMetrics.M;
     expect(fitLine("M")).toEqual({
       width: (width - left - right) / 1000,
+      advance: width / 1000,
       inset: left / 1000,
       top: top / 1000,
       bottom: bottom / 1000,
@@ -100,6 +101,12 @@ describe("widestLine a widestWord", () => {
   it("vybere nejširší slovo titulku", () => {
     expect(widestWord("Přijďte ochutnat")).toBe(fitLine("ochutnat").width);
     expect(widestWord("  ")).toBe(1);
+  });
+
+  it("místo pro řádek, který se nemá zalomit, počítá i s okraji krajních znaků a rezervou", () => {
+    const line = fitLine("Braník");
+    expect(line.advance).toBeCloseTo(line.width + (displayMetrics.B[1] + displayMetrics["k"][2]) / 1000, 4);
+    expect(widestAdvance(["12", "Braník"])).toBeCloseTo(line.advance + 0.02, 4);
   });
 
   it("slova svázaná pevnou mezerou počítá jako jedno", () => {

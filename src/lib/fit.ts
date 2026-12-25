@@ -19,6 +19,8 @@ export type FitOptions = {
 export type Fit = {
   /** šířka kresby řádku ve čtverčících (1 = velikost písma) */
   width: number;
+  /** šířka řádku i s prázdnými okraji prvního a posledního znaku; podle ní prohlížeč řádky láme */
+  advance: number;
   /** prázdné místo před kresbou prvního znaku; o tolik se řádek posouvá doleva, aby lícoval s okrajem */
   inset: number;
   /** jak vysoko nad účaří sahá nejvyšší znak (háčky a čárky nad verzálkami) */
@@ -59,7 +61,7 @@ const metricsOf = (glyph: string): Metrics => displayMetrics[glyph] ?? UNKNOWN;
 export function fitLine(text: string, { tracking = 0, lining = false, carons = false }: FitOptions = {}): Fit {
   const source = [...text];
   const row = glyphs(text, lining);
-  if (row.length === 0) return { width: 1, inset: 0, top: 0, bottom: 0, last: { width: 0, top: 0 } };
+  if (row.length === 0) return { width: 1, advance: 1, inset: 0, top: 0, bottom: 0, last: { width: 0, top: 0 } };
 
   let advance = 0;
   row.forEach((glyph, index) => {
@@ -73,6 +75,7 @@ export function fitLine(text: string, { tracking = 0, lining = false, carons = f
   const last = metricsOf(row[row.length - 1]);
   return {
     width: round(Math.max(advance - first[1] - last[2], 1) / 1000),
+    advance: round(Math.max(advance, 1) / 1000),
     inset: round(first[1] / 1000),
     top: Math.max(...row.map((glyph) => metricsOf(glyph)[3])) / 1000,
     bottom: Math.max(...row.map((glyph) => metricsOf(glyph)[4])) / 1000,
@@ -80,9 +83,17 @@ export function fitLine(text: string, { tracking = 0, lining = false, carons = f
   };
 }
 
-/** Šířka nejširšího z řádků (ve čtverčících). Podle ní se řídí písmo, které mají mít všechny stejné. */
+/** Šířka kresby nejširšího z řádků (ve čtverčících). Podle ní se řídí písmo, které mají mít všechny stejné. */
 export function widestLine(lines: string[], options: FitOptions = {}): number {
   return Math.max(...lines.map((line) => fitLine(line, options).width), 1);
+}
+
+/**
+ * Kolik čtverčíků místa potřebuje nejširší z řádků, aby se nezalomil. Na rozdíl od šířky kresby
+ * počítá i prázdné okraje krajních znaků a malou rezervu na zaokrouhlení v prohlížeči.
+ */
+export function widestAdvance(lines: string[], options: FitOptions = {}): number {
+  return round(Math.max(...lines.map((line) => fitLine(line, options).advance), 1) + 0.02);
 }
 
 /**
