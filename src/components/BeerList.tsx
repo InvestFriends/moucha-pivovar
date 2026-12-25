@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { legiblePair } from "@/lib/color";
 import { type Beer, beerId, site } from "@/lib/content";
 import { type FitOptions, fitLine, widestWord } from "@/lib/fit";
-import { formatAbv, typo } from "@/lib/format";
+import { formatAbv, ordinal, typo } from "@/lib/format";
 import { palette } from "@/lib/palette";
 import SectionTitle from "./SectionTitle";
 
@@ -42,7 +42,7 @@ function BeerRow({ beer, index, scale }: { beer: Beer; index: number; scale: num
     >
       <div className="sazba pivo-mrizka">
         <p className="pivo-cislo" aria-hidden="true">
-          {String(index + 1).padStart(2, "0")}
+          {ordinal(index)}
         </p>
         <div className="pivo-text">
           <div className="pivo-nazev-obal">

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { HoursRule } from "@/lib/content";
-import { sectionNumber } from "@/lib/numbering";
+import { ordinal } from "@/lib/format";
 import { useCurrentSection } from "@/lib/use-current-section";
 import Fly from "./Fly";
 import OpeningStatus from "./OpeningStatus";
@@ -96,7 +96,7 @@ export default function SiteHeader({ name, items, labels, rules }: Props) {
                     onClick={() => setOpen(false)}
                   >
                     <span className="menu-cislo" aria-hidden="true">
-                      {sectionNumber(items, item.href)}
+                      {ordinal(index)}
                     </span>
                     <span>{item.label}</span>
                   </a>

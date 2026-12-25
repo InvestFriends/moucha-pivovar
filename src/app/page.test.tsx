@@ -66,7 +66,7 @@ describe("úvodní stránka", () => {
       .getAllByRole("link")
       .map((a) => a.getAttribute("href") ?? "")
       .filter((href) => href.startsWith("#") && href.length > 1);
-    expect(anchors.length).toBeGreaterThan(site.beers.items.length);
+    expect(anchors.length).toBeGreaterThanOrEqual(site.nav.length);
     for (const href of anchors) {
       expect(document.getElementById(href.slice(1)), `odkaz ${href} nikam nevede`).not.toBeNull();
     }
@@ -103,15 +103,18 @@ describe("úvodní stránka", () => {
 });
 
 describe("otevřeno právě teď", () => {
-  it("v prohlížeči řekne, že je otevřeno, a do kdy", () => {
+  it("v prohlížeči řekne, že je otevřeno, a označí dnešní řádek otevírací doby", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: openingMoment() });
     const { container } = render(<Home />);
-    expect(plain(container)).toMatch(/Otevřeno · do \S/);
+    const status = container.querySelector('#obsah .stav[data-open="true"]');
+    expect(plain(status)).toMatch(/^Otevřeno · \S/);
+    expect(container.querySelectorAll("#navstivte [data-today]")).toHaveLength(1);
   });
 
-  it("předem vygenerovaná stránka stav neobsahuje, aby nezastaral", () => {
+  it("předem vygenerovaná stránka stav ani dnešní den neobsahuje, aby nezastaraly", () => {
     const html = renderToStaticMarkup(<Home />);
-    expect(html).not.toMatch(/Otevřeno|Zavřeno/);
+    expect(html).not.toContain('class="stav"');
+    expect(html).not.toContain("data-today");
   });
 });
 

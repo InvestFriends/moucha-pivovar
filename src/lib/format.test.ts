@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatAbv, formatDays, formatDaysLong, formatTime, formatTimeRange, formatTimeRangeLong, typo } from "./format";
+import {
+  formatAbv,
+  formatDays,
+  formatDaysLong,
+  formatTime,
+  formatTimeRange,
+  formatTimeRangeLong,
+  ordinal,
+  typo,
+} from "./format";
 
 const NBSP = "\u00a0";
 
@@ -28,6 +37,13 @@ describe("česká typografie", () => {
 });
 
 describe("čísla, dny a časy", () => {
+  it("pořadová čísla píše na dvě místa", () => {
+    expect(ordinal(0)).toBe("01");
+    expect(ordinal(8)).toBe("09");
+    expect(ordinal(11)).toBe("12");
+    expect(ordinal(99)).toBe("100");
+  });
+
   it("píše obsah alkoholu s desetinnou čárkou a pevnou mezerou", () => {
     expect(formatAbv(4.5)).toBe(`4,5${NBSP}%`);
     expect(formatAbv(5)).toBe(`5,0${NBSP}%`);

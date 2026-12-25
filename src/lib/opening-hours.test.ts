@@ -81,3 +81,67 @@ describe("jiná otevírací doba", () => {
     expect(text(winter(21, "15:00"), [])).toBe("Zavřeno");
   });
 });
+
+describe("otevírací doby, které na sebe navazují", () => {
+  it("zavírací hodinu bere až z konce posledního navazujícího úseku", () => {
+    // pátek do rána, sobota celý den
+    const weekend: HoursRule[] = [
+      { days: [5], open: "18:00", close: "02:00" },
+      { days: [6], open: "00:00", close: "24:00" },
+    ];
+    expect(text(winter(26, "01:00"), weekend)).toBe("Otevřeno · do půlnoci");
+    expect(text(winter(26, "15:00"), weekend)).toBe("Otevřeno · do půlnoci");
+    expect(text(winter(27, "00:00"), weekend)).toBe("Zavřeno · otevíráme v pátek od 18:00");
+  });
+
+  it("když se zavírá až za víc než den, řekne i který den", () => {
+    const weekend: HoursRule[] = [
+      { days: [5], open: "18:00", close: "02:00" },
+      { days: [6], open: "00:00", close: "24:00" },
+    ];
+    expect(text(winter(25, "19:00"), weekend)).toBe("Otevřeno · do soboty do půlnoci");
+
+    const festival: HoursRule[] = [
+      { days: [5, 6], open: "00:00", close: "24:00" },
+      { days: [7], open: "00:00", close: "20:00" },
+    ];
+    expect(text(winter(25, "10:00"), festival)).toBe("Otevřeno · do neděle do 20:00");
+    expect(text(winter(26, "20:00"), festival)).toBe("Otevřeno · do 20:00");
+    expect(text(winter(27, "20:00"), festival)).toBe("Zavřeno · otevíráme v pátek od 0:00");
+  });
+
+  it("půlnoc následovaná otevřením od nuly není zavírací hodina", () => {
+    const night: HoursRule[] = [
+      { days: [5], open: "12:00", close: "24:00" },
+      { days: [6], open: "00:00", close: "03:00" },
+    ];
+    expect(text(winter(25, "23:00"), night)).toBe("Otevřeno · do 3:00");
+    expect(text(winter(26, "02:59"), night)).toBe("Otevřeno · do 3:00");
+    expect(text(winter(26, "03:00"), night)).toBe("Zavřeno · otevíráme v pátek od 12:00");
+  });
+
+  it("překrývající se úseky spojí", () => {
+    const overlap: HoursRule[] = [
+      { days: [5], open: "18:00", close: "06:00" },
+      { days: [6], open: "05:00", close: "12:00" },
+    ];
+    expect(text(winter(26, "05:30"), overlap)).toBe("Otevřeno · do 12:00");
+  });
+
+  it("nepřetržitý provoz hlásí jako nonstop", () => {
+    const allWeek = [1, 2, 3, 4, 5, 6, 7];
+    expect(text(winter(23, "03:00"), [{ days: allWeek, open: "00:00", close: "24:00" }])).toBe("Otevřeno · nonstop");
+    // zavírací hodina stejná jako otevírací znamená celých 24 hodin
+    expect(text(winter(23, "03:00"), [{ days: allWeek, open: "10:00", close: "10:00" }])).toBe("Otevřeno · nonstop");
+  });
+
+  it("skoro celý týden bez přestávky ještě nonstop není", () => {
+    const almost: HoursRule[] = [
+      { days: [1, 2, 3, 4, 5, 6], open: "00:00", close: "24:00" },
+      { days: [7], open: "00:00", close: "23:00" },
+    ];
+    expect(text(winter(21, "10:00"), almost)).toBe("Otevřeno · do neděle do 23:00");
+    expect(text(winter(27, "22:00"), almost)).toBe("Otevřeno · do 23:00");
+    expect(text(winter(27, "23:30"), almost)).toBe("Zavřeno · otevíráme zítra od 0:00");
+  });
+});

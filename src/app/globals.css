@@ -934,19 +934,28 @@
     display: inline;
   }
 
-  .pas-ovladac:hover {
-    background: var(--color-pivo);
-    color: var(--color-tus);
-  }
-
   .pas-prepinac:focus-visible + .pas-ovladac {
     outline: 3px solid var(--color-pivo);
     outline-offset: -7px;
   }
 
-  .pas:hover .pas-stopa,
   .pas-prepinac:checked ~ .pas-okno .pas-stopa {
     animation-play-state: paused;
+  }
+
+  /*
+   * Myší se pás zastaví i pouhým najetím. Na dotykové obrazovce „najetí“ po klepnutí zůstává
+   * viset, pás by tam nešel ovladačem znovu rozjet; zastavuje ho proto jen ovladač.
+   */
+  @media (hover: hover) {
+    .pas-ovladac:hover {
+      background: var(--color-pivo);
+      color: var(--color-tus);
+    }
+
+    .pas:hover .pas-stopa {
+      animation-play-state: paused;
+    }
   }
 
   /* ---------- Piva: výčepní lístek ---------- */

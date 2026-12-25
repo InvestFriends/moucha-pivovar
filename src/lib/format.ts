@@ -12,6 +12,11 @@ export function typo(text: string): string {
     .replace(/(\d)\s+(?=[\p{L}%°])/gu, `$1${NBSP}`);
 }
 
+/** Pořadové číslo na dvě místa, počítáno od nuly: 0 → „01“, 11 → „12“. */
+export function ordinal(index: number): string {
+  return String(index + 1).padStart(2, "0");
+}
+
 /** Obsah alkoholu po česku: 4.5 → „4,5 %“. */
 export function formatAbv(abv: number): string {
   return `${abv.toFixed(1).replace(".", ",")}${NBSP}%`;
@@ -20,10 +25,16 @@ export function formatAbv(abv: number): string {
 const DAYS_SHORT = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
 const DAYS_LONG = ["pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota", "neděle"];
 const DAYS_WHEN = ["v pondělí", "v úterý", "ve středu", "ve čtvrtek", "v pátek", "v sobotu", "v neděli"];
+const DAYS_UNTIL = ["do pondělí", "do úterý", "do středy", "do čtvrtka", "do pátku", "do soboty", "do neděle"];
 
 /** Den v týdnu se čísluje 1 = pondělí … 7 = neděle. */
 export function dayWhen(day: number): string {
   return DAYS_WHEN[day - 1];
+}
+
+/** „do soboty“: den, do kterého něco trvá. */
+export function dayUntil(day: number): string {
+  return DAYS_UNTIL[day - 1];
 }
 
 function runs(days: number[]): number[][] {

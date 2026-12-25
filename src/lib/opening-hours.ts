@@ -1,10 +1,11 @@
 import type { HoursRule } from "./content";
-import { dayWhen, formatTime } from "./format";
+import { dayUntil, dayWhen, formatTime } from "./format";
 
 // Otevírací doba se počítá v pražském čase bez ohledu na to, kde je návštěvník.
 // Svátky ani mimořádná zavření obsah webu neuvádí, takže s nimi výpočet nepočítá.
 
 const DAY = 24 * 60;
+const WEEK = 7 * DAY;
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const pragueFormat = new Intl.DateTimeFormat("en-GB", {
@@ -31,7 +32,10 @@ export function pragueTime(date: Date): PragueTime {
 }
 
 export type OpeningStatus =
-  | { open: true; closesAt: string }
+  // weekday: den, kdy se zavírá, je-li to až za víc než 24 hodin; jinak null a stačí hodina
+  | { open: true; closesAt: string; weekday: number | null }
+  // otevřeno bez přestávky celý týden
+  | { open: true; closesAt: null }
   | { open: false; opensAt: string; inDays: number; weekday: number }
   | { open: false; opensAt: null };
 
@@ -41,8 +45,8 @@ export function toMinutes(time: string): number {
   return hours * 60 + minutes;
 }
 
+/** Minuty od půlnoci (i z dalšího dne) jako čas: 870 → „14:30“, 1560 → „02:00“. */
 function toTime(minutes: number): string {
-  if (minutes === DAY) return "24:00";
   const m = minutes % DAY;
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
@@ -58,37 +62,61 @@ function intervals(rules: HoursRule[], weekday: number): [number, number][] {
     });
 }
 
+/**
+ * Všechny úseky od včerejška (směna přes půlnoc ještě může běžet) na týden dopředu, v minutách
+ * od dnešní půlnoci a seřazené podle začátku.
+ */
+function timeline(rules: HoursRule[], weekday: number): [number, number][] {
+  const spans: [number, number][] = [];
+  for (let offset = -1; offset <= 7; offset += 1) {
+    const day = ((weekday - 1 + offset + 7) % 7) + 1;
+    for (const [start, end] of intervals(rules, day)) spans.push([start + offset * DAY, end + offset * DAY]);
+  }
+  return spans.sort((a, b) => a[0] - b[0]);
+}
+
 export function getOpeningStatus(rules: HoursRule[], now: Date): OpeningStatus {
   const { weekday, minutes } = pragueTime(now);
+  const spans = timeline(rules, weekday);
+  const weekdayIn = (days: number) => ((weekday - 1 + days) % 7) + 1;
 
-  // Včerejší směna, která končí až po půlnoci.
-  const yesterday = weekday === 1 ? 7 : weekday - 1;
-  for (const [, end] of intervals(rules, yesterday)) {
-    if (end > DAY && minutes < end - DAY) return { open: true, closesAt: toTime(end - DAY) };
+  // Kdy se zavírá: konec běžícího úseku se posouvá, dokud na něj bez mezery navazuje další
+  // (pátek do 24:00 a sobota od 0:00) nebo se s ním překrývá.
+  let end: number | null = null;
+  for (const [start, stop] of spans) {
+    if (end === null) {
+      if (start <= minutes && minutes < stop) end = stop;
+    } else if (start <= end && stop > end) {
+      end = stop;
+    }
   }
 
-  for (const [start, end] of intervals(rules, weekday)) {
-    if (minutes >= start && minutes < end) return { open: true, closesAt: toTime(end) };
+  if (end !== null) {
+    if (end - minutes >= WEEK) return { open: true, closesAt: null };
+    // Půlnoc na konci dne patří ke dni, který končí, a píše se 24:00.
+    const midnight = end % DAY === 0;
+    const day = midnight ? end / DAY - 1 : Math.floor(end / DAY);
+    return {
+      open: true,
+      closesAt: midnight ? "24:00" : toTime(end),
+      weekday: end - minutes > DAY ? weekdayIn(day) : null,
+    };
   }
 
-  for (let inDays = 0; inDays <= 7; inDays++) {
-    const day = ((weekday - 1 + inDays) % 7) + 1;
-    const starts = intervals(rules, day)
-      .map(([start]) => start)
-      .filter((start) => inDays > 0 || start > minutes)
-      .sort((a, b) => a - b);
-    if (starts.length > 0) return { open: false, opensAt: toTime(starts[0]), inDays, weekday: day };
-  }
-
-  return { open: false, opensAt: null };
+  const next = spans.find(([start]) => start > minutes);
+  if (!next) return { open: false, opensAt: null };
+  const inDays = Math.floor(next[0] / DAY);
+  return { open: false, opensAt: toTime(next[0] - inDays * DAY), inDays, weekday: weekdayIn(inDays) };
 }
 
 export type OpeningStatusText = { open: boolean; label: string; detail: string };
 
-/** Stav slovy: „Otevřeno · do 22:00“, „Zavřeno · otevíráme zítra od 12:00“. */
+/** Stav slovy: „Otevřeno · do 22:00“, „Otevřeno · do soboty do půlnoci“, „Zavřeno · otevíráme zítra od 12:00“. */
 export function describeOpeningStatus(status: OpeningStatus): OpeningStatusText {
   if (status.open) {
-    const detail = status.closesAt === "24:00" ? "do půlnoci" : `do ${formatTime(status.closesAt)}`;
+    if (status.closesAt === null) return { open: true, label: "Otevřeno", detail: "nonstop" };
+    const time = status.closesAt === "24:00" ? "do půlnoci" : `do ${formatTime(status.closesAt)}`;
+    const detail = status.weekday === null ? time : `${dayUntil(status.weekday)} ${time}`;
     return { open: true, label: "Otevřeno", detail };
   }
   if (status.opensAt === null) return { open: false, label: "Zavřeno", detail: "" };
