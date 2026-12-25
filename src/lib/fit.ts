@@ -85,7 +85,10 @@ export function widestLine(lines: string[], options: FitOptions = {}): number {
   return Math.max(...lines.map((line) => fitLine(line, options).width), 1);
 }
 
-/** Šířka nejširšího slova. Titulek, který se smí zalomit, se nesmí zvětšit víc, než kolik unese jeho nejdelší slovo. */
+/**
+ * Šířka nejširšího slova. Titulek, který se smí zalomit, se nesmí zvětšit víc, než kolik unese
+ * jeho nejdelší slovo. Slova svázaná pevnou mezerou („v pátek“) se nezalomí, počítají se spolu.
+ */
 export function widestWord(text: string, options: FitOptions = {}): number {
-  return widestLine(text.split(/\s+/).filter(Boolean), options);
+  return widestLine(text.split(/[ \t\n]+/).filter(Boolean), options);
 }

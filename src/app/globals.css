@@ -248,7 +248,8 @@
     line-height: 1.2;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    white-space: nowrap;
+    /* dlouhý popisek se na úzké obrazovce zalomí, místo aby tlačítko přeteklo */
+    text-wrap: balance;
     transition:
       background-color 0.18s,
       color 0.18s;
@@ -676,12 +677,15 @@
     border-bottom: 1px solid var(--color-linka);
   }
 
+  /*
+   * Tečky stojí spodní hranou na účaří prvního řádku názvu, stejně jako údaj vpravo.
+   * Když se dlouhý název zalomí, zůstávají tak i s údajem u jeho prvního řádku.
+   */
   .cep-polozka::after {
     content: "";
     grid-area: tecky;
-    align-self: end;
+    align-self: baseline;
     height: 0.3em;
-    margin-bottom: 0.3em;
     background: radial-gradient(circle, var(--color-cern) 0.75px, transparent 1px) left center / 6px 2px repeat-x;
     opacity: 0.55;
   }
@@ -1255,6 +1259,29 @@
     display: grid;
     gap: 2.75rem var(--mezera);
     margin-top: clamp(2rem, 4.4vw, 4rem);
+  }
+
+  /*
+   * Adresa je sázená titulkovým písmem. Řádek, který by se do sloupce nevešel, písmo zmenší
+   * (šířku nejširšího řádku ve čtverčících a prostrkání dodává stránka), jen ne pod čitelnou mez;
+   * kratší adresa má běžnou velikost mezititulku.
+   */
+  .navsteva-adresa {
+    container-type: inline-size;
+  }
+
+  .adresa {
+    margin-top: 0.75rem;
+    font-family: var(--font-titulek);
+    font-size: var(--text-mezititulek);
+    font-size: clamp(1.25rem, calc(100cqi / var(--sirka)), var(--text-mezititulek));
+    line-height: var(--text-mezititulek--line-height);
+    letter-spacing: calc(var(--prostrkani) * 1em);
+    font-variant-numeric: lining-nums;
+  }
+
+  .adresa > span {
+    display: block;
   }
 
   @media (min-width: 64rem) {

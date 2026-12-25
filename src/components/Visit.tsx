@@ -1,14 +1,24 @@
+import type { CSSProperties } from "react";
 import { site } from "@/lib/content";
+import { widestLine, type FitOptions } from "@/lib/fit";
 import { typo } from "@/lib/format";
 import { sectionNumber } from "@/lib/numbering";
 import OpeningStatus from "./OpeningStatus";
 import SectionHead from "./SectionHead";
 import Timetable from "./Timetable";
 
+/** Sazba adresy: prostrkání v em a verzálkové číslice. */
+const ADDRESS: FitOptions = { tracking: -0.01, lining: true };
+
 /** Návštěva taproomu: adresa a rezervace v úzkém sloupci, otevírací doba jako jízdní řád v širokém. */
 export default function Visit() {
   const { visit, contact } = site;
   const { address, hours, reservations } = visit;
+  // Nejširší řádek adresy určuje, jak velké písmo se do úzkého sloupce vejde.
+  const addressStyle = {
+    "--sirka": widestLine(address.lines, ADDRESS),
+    "--prostrkani": ADDRESS.tracking,
+  } as CSSProperties;
 
   return (
     <section id="navstivte" className="oddil" aria-labelledby="navstivte-nadpis">
@@ -23,11 +33,9 @@ export default function Visit() {
         <div className="navsteva">
           <div className="navsteva-adresa">
             <h3 className="popisek">{address.heading}</h3>
-            <address className="font-titulek text-mezititulek mt-3 lining-nums">
+            <address className="adresa" style={addressStyle}>
               {address.lines.map((line) => (
-                <span key={line} className="block">
-                  {line}
-                </span>
+                <span key={line}>{line}</span>
               ))}
             </address>
           </div>

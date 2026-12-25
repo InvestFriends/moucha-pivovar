@@ -78,7 +78,7 @@ export default function Masthead() {
                     <span className="cep-cislo" aria-hidden="true">
                       {index + 1}
                     </span>
-                    <span className="cep-nazev lining-nums">{beer.name}</span>
+                    <span className="cep-nazev lining-nums">{typo(beer.name)}</span>
                     <span className="cep-udaj">{formatAbv(beer.abv)}</span>
                     <span className="cep-styl">{beer.style}</span>
                   </a>

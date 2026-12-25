@@ -101,6 +101,11 @@ describe("widestLine a widestWord", () => {
     expect(widestWord("Přijďte ochutnat")).toBe(fitLine("ochutnat").width);
     expect(widestWord("  ")).toBe(1);
   });
+
+  it("slova svázaná pevnou mezerou počítá jako jedno", () => {
+    expect(widestWord("Přijďte v\u00a0pátek")).toBe(fitLine("v\u00a0pátek").width);
+    expect(fitLine("v\u00a0pátek").width).toBe(fitLine("v pátek").width);
+  });
 });
 
 describe("stažená mezera za ď a ť", () => {

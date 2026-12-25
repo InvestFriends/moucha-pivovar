@@ -43,7 +43,7 @@ export default function BeerMenu() {
               </div>
               <div className="pivo-text">
                 <h3 className="font-titulek text-pivo lining-nums">
-                  <Kerned>{beer.name}</Kerned>
+                  <Kerned>{typo(beer.name)}</Kerned>
                 </h3>
                 <p className="popisek mt-3">{beer.style}</p>
                 <p className="sazba mt-4 max-w-[34rem]">{typo(beer.description)}</p>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { typo } from "@/lib/format";
 import Kerned from "./Kerned";
 
 type Props = {
@@ -25,7 +26,7 @@ export default function SectionHead({ id, number, kicker, title, children }: Pro
         {kicker}
       </p>
       <h2 id={id} className="font-titulek text-oddil lg:col-span-9 lg:-mt-2">
-        <Kerned>{title}</Kerned>
+        <Kerned>{typo(title)}</Kerned>
       </h2>
       {children && <div className="lg:col-span-6 lg:col-start-4">{children}</div>}
     </header>
