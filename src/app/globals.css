@@ -41,6 +41,9 @@
     --hlavicka: 3.75rem;
     --pas: 3.25rem;
     --oddil: clamp(3.5rem, 8vw, 7rem);
+    /* puntík před stavem otevření a mezera za ním (v em písma, kterým je stav vysázený) */
+    --stav-znak: 0.7em;
+    --stav-znak-mezera: 0.55em;
   }
 
   @media (min-width: 48rem) {
@@ -617,34 +620,86 @@
     }
   }
 
+  /*
+   * Záhlaví plakátu: druh podniku, místo a stav otevření. Na telefonu a tabletu stojí druh a místo
+   * vedle sebe; když se vedle sebe nevejdou, spadne místo na vlastní řádek a nic se nemačká do
+   * úzkých sloupečků.
+   *
+   * Na úzkém telefonu se písmo záhlaví zmenší, aby se na jeden řádek vešel i nejdelší stav
+   * otevření, jaký může vyjít. Jeho šířku v em odhaduje --stav-sirka: počet znaků (--stav-znaku
+   * dodává Poster) × 0.69 em na znak tohoto písma i s prostrkáním + 1.4 em na puntík. Odhad je
+   * změřený na všech podobách stavu: u delších textů vychází o 0.2 až 2 em víc než skutečnost.
+   */
   .plakat-zahlavi {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    --stav-sirka: calc(var(--stav-znaku, 39) * 0.69 + 1.4);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     gap: 0.3rem 1rem;
     padding-block: 0.8rem 0.7rem;
     border-bottom: var(--linka) solid var(--color-tus);
-    font-size: var(--text-popisek);
+    font-size: min(var(--text-popisek), calc(100cqi / var(--stav-sirka)));
     font-weight: 700;
     line-height: 1.25;
     letter-spacing: 0.09em;
     text-transform: uppercase;
   }
 
-  /* Stav otevření doplní až prohlížeč; řádek na něj čeká, aby stránka neposkočila. */
-  .plakat-stav {
-    grid-column: 1 / -1;
-    min-height: 1.25em;
+  /* Části místa (ulice, obec) se lámou mezi sebou; uvnitř jen část, která se nevejde celá. */
+  .plakat-misto span {
+    display: inline-block;
   }
 
-  @media (min-width: 48rem) {
-    .plakat-zahlavi {
-      grid-template-columns: 1fr auto 1fr;
+  /*
+   * Stav otevření doplní až prohlížeč a stránka kvůli němu nesmí poskočit. Místo mu drží
+   * neviditelná měrka: nejdelší stav, jaký může během týdne vyjít (data-nejdelsi dodává Poster),
+   * vysázený stejným písmem. Měrka a stav leží v jedné buňce mřížky přes sebe, takže záhlaví
+   * je stejně vysoké a stejně zalomené před doplněním stavu i po něm, ať je písmo jakékoli.
+   */
+  .plakat-stav {
+    display: grid;
+    flex-basis: 100%;
+  }
+
+  .plakat-stav::before {
+    content: attr(data-nejdelsi);
+    /* první řádek začíná puntíkem jako skutečný stav */
+    text-indent: calc(var(--stav-znak) + var(--stav-znak-mezera));
+    visibility: hidden;
+  }
+
+  .plakat-stav::before,
+  .plakat-stav > * {
+    grid-area: 1 / 1;
+  }
+
+  /*
+   * Na počítači tři údaje v řadě: místo uprostřed, stav vpravo. Krajní sloupce jsou stejně široké
+   * (místo je pak přesně uprostřed), dokud se do nich jejich text vejde na jeden řádek. Delší
+   * text si vezme místo navíc, aby se nezalomil; kdyby se údaje vedle sebe nevešly vůbec, spadne
+   * stav na vlastní řádek (díky měrce už před doplněním).
+   */
+  @media (min-width: 64rem) {
+    .plakat-zahlavi > * {
+      flex: 1 1 0;
+      min-width: fit-content;
+    }
+
+    .plakat-zahlavi > .plakat-misto {
+      flex: 0 1 auto;
+      min-width: 0;
     }
 
     .plakat-stav {
-      grid-column: auto;
-      justify-self: end;
       text-align: right;
+    }
+
+    /*
+     * Nejdelší stav podle počtu znaků nemusí být na pixel nejširší (jednička je užší než nula,
+     * „v neděli“ užší než „v sobotu“). Rozdíl nepřesáhne 1 em, o tolik je tu měrka širší.
+     */
+    .plakat-stav::before {
+      padding-right: 1em;
     }
   }
 
@@ -660,9 +715,9 @@
   /* Plný puntík = otevřeno, prázdný kroužek = zavřeno; totéž říká text. */
   .stav-znak {
     display: inline-block;
-    width: 0.7em;
-    height: 0.7em;
-    margin-right: 0.55em;
+    width: var(--stav-znak);
+    height: var(--stav-znak);
+    margin-right: var(--stav-znak-mezera);
     border: 0.16em solid currentColor;
     border-radius: 50%;
   }
@@ -720,26 +775,37 @@
   }
 
   .plakat-pata {
+    --pata-nahore: clamp(1rem, 2.2vw, 1.75rem);
     position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
     justify-content: space-between;
     gap: 1.75rem;
-    padding-block: clamp(1rem, 2.2vw, 1.75rem) clamp(1.25rem, 2.6vw, 2.25rem);
+    padding-block: var(--pata-nahore) clamp(1.25rem, 2.6vw, 2.25rem);
     border-top: var(--linka) solid var(--color-tus);
   }
 
-  /* Obal hesla a nálepky; nálepka v něm plave vpravo a obal ji musí obsáhnout celou. */
+  /*
+   * Obal hesla a nálepky; nálepka v něm plave vpravo a text hesla ji obtéká po kružnici.
+   * Řádek, který se vedle nálepky nevejde, by prohlížeč odsunul až pod ni a v hesle by zůstala
+   * díra. Vedle nálepky proto vždy zbývá místo na nejdelší slovo hesla (--kus ve čtverčících,
+   * počítá Poster): na úzkém telefonu se nálepka zmenší, nejvýš na písmo --nalepka-min, a kdyby
+   * ani to nestačilo, zmenší se heslo. Nálepka je i s okraji široká 6.9 em a pod horní okraj
+   * hesla sahá 4.8 em; nikdy nesahá níž než pod druhý řádek hesla, takže třetí řádek už má
+   * celou šířku a nezbude na něm jen jedno slovo.
+   */
   .plakat-heslo {
+    --nalepka-min: 0.8125rem;
+    --pismo-hesla: min(var(--text-heslo), calc((100cqi - 6.9 * var(--nalepka-min)) / var(--kus, 1)));
     display: flow-root;
   }
 
   .plakat-heslo .heslo {
     max-width: 19ch;
+    font-size: var(--pismo-hesla);
   }
 
-  /* Nálepka: text hesla ji obtéká po kružnici. */
   .nalepka {
     display: grid;
     place-items: center;
@@ -752,7 +818,11 @@
     shape-outside: circle(50%);
     background: var(--color-rumelka);
     color: var(--color-pena);
-    font-size: clamp(1.125rem, 0.75rem + 1.5vw, 2.125rem);
+    font-size: clamp(
+      var(--nalepka-min),
+      min(calc((100cqi - var(--pismo-hesla) * var(--kus, 0)) / 6.9), calc(var(--pismo-hesla) / 2.45)),
+      clamp(1.125rem, 0.75rem + 1.5vw, 2.125rem)
+    );
     line-height: 0.92;
     text-align: center;
     rotate: -11deg;
@@ -780,6 +850,24 @@
     .plakat-tlacitka .tlacitko {
       min-width: 14rem;
     }
+
+    /*
+     * Od šířky tabletu heslo (nejvýš 19 znaků na řádek) na nálepku nedosáhne a nemusí ji obtékat.
+     * Nálepka proto neplave, jen je přilepená na stejném místě: vedle plovoucího prvku by prohlížeč
+     * řádky hesla nevyrovnal (text-wrap: balance) a na konci řádku by zůstávala osamělá slova.
+     * Pod horní okraj hesla sahá nálepka dva jeho řádky; tolik místa si heslo drží, i když je kratší.
+     */
+    .plakat-heslo {
+      min-height: calc(2 * var(--pismo-hesla));
+    }
+
+    .nalepka {
+      position: absolute;
+      top: calc(var(--pata-nahore) - 1.9em);
+      right: -0.2em;
+      float: none;
+      margin: 0;
+    }
   }
 
   @media (min-width: 64rem) {
@@ -795,8 +883,10 @@
       align-self: flex-start;
     }
 
+    /* Vedle hesla stojí tlačítka (dvě po 14 rem a mezery), sloupec hesla je o ně užší. */
     .plakat-heslo .heslo {
       max-width: 21ch;
+      font-size: min(var(--text-heslo), calc((100cqi - 31rem - var(--okraj)) / var(--kus, 1)));
     }
 
     /*
@@ -1162,7 +1252,7 @@
 
   .sezona-radek {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
     column-gap: 1rem;
     padding-block: clamp(1.5rem, 3.2vw, 2.75rem) clamp(1.75rem, 3.6vw, 3.25rem);
@@ -1178,8 +1268,10 @@
     fill: currentColor;
   }
 
+  /* Slovo delší než sloupec se výjimečně zalomí uvnitř, aby nevyčnívalo ze stránky. */
   .sezona .heslo {
     max-width: 24ch;
+    overflow-wrap: anywhere;
   }
 
   .sezona a {
@@ -1218,6 +1310,7 @@
     max-width: 24ch;
     margin-top: 1rem;
     color: var(--color-pivo);
+    overflow-wrap: anywhere;
   }
 
   /* První věta hesla stojí na vlastním řádku. */
@@ -1759,9 +1852,13 @@
   }
 }
 
-/* Bez JavaScriptu tlačítko menu nic neotevře. Na telefonu proto zmizí; navigace je i v patičce. */
+/*
+ * Bez JavaScriptu tlačítko menu nic neotevře. Na telefonu proto zmizí; navigace je i v patičce.
+ * Stav otevření se bez JavaScriptu nedoplní, místo na něj se proto v záhlaví plakátu nedrží.
+ */
 @media (scripting: none) {
-  .menu-tlacitko {
+  .menu-tlacitko,
+  .plakat-stav {
     display: none;
   }
 }

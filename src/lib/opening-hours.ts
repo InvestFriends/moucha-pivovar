@@ -76,7 +76,11 @@ function timeline(rules: HoursRule[], weekday: number): [number, number][] {
 }
 
 export function getOpeningStatus(rules: HoursRule[], now: Date): OpeningStatus {
-  const { weekday, minutes } = pragueTime(now);
+  return statusAt(rules, pragueTime(now));
+}
+
+/** Stav v daný den a minutu pražského času. */
+function statusAt(rules: HoursRule[], { weekday, minutes }: PragueTime): OpeningStatus {
   const spans = timeline(rules, weekday);
   const weekdayIn = (days: number) => ((weekday - 1 + days) % 7) + 1;
 
@@ -122,4 +126,33 @@ export function describeOpeningStatus(status: OpeningStatus): OpeningStatusText 
   if (status.opensAt === null) return { open: false, label: "Zavřeno", detail: "" };
   const when = status.inDays === 0 ? "dnes" : status.inDays === 1 ? "zítra" : dayWhen(status.weekday);
   return { open: false, label: "Zavřeno", detail: `otevíráme ${when} od ${formatTime(status.opensAt)}` };
+}
+
+/** Stav jako jeden řádek, tak jak ho web vypisuje: „Zavřeno · otevíráme zítra od 14:00“. */
+export function statusLine({ label, detail }: OpeningStatusText): string {
+  return detail ? `${label} · ${detail}` : label;
+}
+
+/**
+ * Nejdelší text stavu, jaký může během týdne vyjít. Stav doplní až prohlížeč; podle délky
+ * nejdelšího si na něj stránka předem drží místo, aby po načtení neposkočila.
+ *
+ * Text se mění jen o půlnoci (dnes, zítra, ve čtvrtek) a v časech, kdy některé pravidlo otevírá
+ * nebo zavírá (i den předem: od té chvíle zbývá do zavření méně než den a den se přestane
+ * jmenovat). Stačí proto projít tyhle okamžiky v každém dni týdne.
+ */
+export function longestStatusText(rules: HoursRule[]): string {
+  const moments = new Set([0]);
+  for (const rule of rules) {
+    moments.add(toMinutes(rule.open));
+    moments.add(toMinutes(rule.close) % DAY);
+  }
+  let longest = "";
+  for (let weekday = 1; weekday <= 7; weekday += 1) {
+    for (const minutes of moments) {
+      const line = statusLine(describeOpeningStatus(statusAt(rules, { weekday, minutes })));
+      if (line.length > longest.length) longest = line;
+    }
+  }
+  return longest;
 }

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { beerId, site } from "@/lib/content";
 import { formatAbv, formatDays, formatTimeRange } from "@/lib/format";
+import { longestStatusText } from "@/lib/opening-hours";
 import Home from "./page";
 
 afterEach(() => {
@@ -115,6 +116,15 @@ describe("otevřeno právě teď", () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).not.toContain('class="stav"');
     expect(html).not.toContain("data-today");
+  });
+
+  it("záhlaví plakátu drží stavu místo podle nejdelšího, jaký může vyjít", () => {
+    const { container } = render(<Home />);
+    const place = container.querySelector<HTMLElement>(".plakat-stav");
+    const longest = longestStatusText(site.visit.hours.rules);
+    expect(longest).toMatch(/^(Otevřeno|Zavřeno)/);
+    expect(place?.dataset.nejdelsi).toBe(longest);
+    expect(place?.closest<HTMLElement>(".plakat-zahlavi")?.style.getPropertyValue("--stav-znaku")).toBe(String(longest.length));
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HoursRule } from "./content";
-import { describeOpeningStatus, getOpeningStatus, pragueTime } from "./opening-hours";
+import { describeOpeningStatus, getOpeningStatus, longestStatusText, pragueTime, statusLine } from "./opening-hours";
 
 // Otevírací doba taproomu z obsahu webu (pravidlo P-01 z karty aplikace).
 const rules: HoursRule[] = [
@@ -12,10 +12,7 @@ const rules: HoursRule[] = [
 /** Pražský čas v zimě (UTC+1). 21. 12. 2026 je pondělí. */
 const winter = (day: number, time: string) => new Date(`2026-12-${day}T${time}:00+01:00`);
 
-const text = (date: Date, r: HoursRule[] = rules) => {
-  const { label, detail } = describeOpeningStatus(getOpeningStatus(r, date));
-  return detail ? `${label} · ${detail}` : label;
-};
+const text = (date: Date, r: HoursRule[] = rules) => statusLine(describeOpeningStatus(getOpeningStatus(r, date)));
 
 describe("pražský čas", () => {
   it("počítá den a minuty v Praze, ne v pásmu návštěvníka", () => {
@@ -143,5 +140,41 @@ describe("otevírací doby, které na sebe navazují", () => {
     expect(text(winter(21, "10:00"), almost)).toBe("Otevřeno · do neděle do 23:00");
     expect(text(winter(27, "22:00"), almost)).toBe("Otevřeno · do 23:00");
     expect(text(winter(27, "23:30"), almost)).toBe("Zavřeno · otevíráme zítra od 0:00");
+  });
+});
+
+describe("nejdelší text stavu", () => {
+  /** Všechny texty, které během týdne vyjdou, minutu po minutě (4. 1. 2027 je pondělí, zimní čas). */
+  const everyMinute = (r: HoursRule[]) => {
+    const start = Date.UTC(2027, 0, 3, 23, 0);
+    const lines = new Set<string>();
+    for (let minute = 0; minute < 7 * 24 * 60; minute += 1) lines.add(text(new Date(start + minute * 60000), r));
+    return [...lines];
+  };
+  const longestOf = (lines: string[]) => Math.max(...lines.map((line) => line.length));
+
+  it("u taproomu je to zavřeno s otevřením zítra", () => {
+    expect(longestStatusText(rules)).toBe("Zavřeno · otevíráme zítra od 14:00");
+  });
+
+  it("je stejně dlouhý jako nejdelší text, který během týdne opravdu vyjde", () => {
+    const sets: HoursRule[][] = [
+      rules,
+      // otevřeno jen o víkendu přes půlnoc: přes týden se čeká několik dní
+      [{ days: [5, 6], open: "20:00", close: "04:00" }],
+      // šest dní bez přestávky: zavírá se až za několik dní
+      [{ days: [1, 2, 3, 4, 5, 6], open: "00:00", close: "24:00" }],
+      // otevírá se v jinou hodinu, než se zavírá den předtím
+      [
+        { days: [2, 4], open: "09:30", close: "13:15" },
+        { days: [3], open: "22:00", close: "09:30" },
+      ],
+      [{ days: [1, 2, 3, 4, 5, 6, 7], open: "00:00", close: "24:00" }],
+    ];
+    for (const set of sets) {
+      const lines = everyMinute(set);
+      expect(lines).toContain(longestStatusText(set));
+      expect(longestStatusText(set).length).toBe(longestOf(lines));
+    }
   });
 });
